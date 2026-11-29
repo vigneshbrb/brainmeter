@@ -1,0 +1,824 @@
+<title>Brainmeter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="brainmeter:theme" content="@@THEME_NAME@@">
+<style>
+/* ===== Theme tokens (injected by scripts/build.mjs from src/themes/<theme>.css) ===== */
+/*@@THEME_CSS@@*/
+
+/* ===== App styles: use only --bm-* tokens below this line ===== */
+/* Layout: frosted nav, then one view at a time — Present (stage band + controls), Questions (editor), Join (audience). */
+html, body { height: 100%; }
+body {
+  background: var(--bm-bg);
+  color: var(--bm-ink);
+  font-family: var(--bm-font);
+  font-size: 17px;
+  line-height: 1.47;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--bm-accent); outline-offset: 2px; }
+.wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.narrow { max-width: 620px; }
+.muted { color: var(--bm-ink-muted); }
+.display { font-family: var(--bm-font-display); font-weight: var(--bm-display-weight); letter-spacing: var(--bm-display-tracking); text-wrap: balance; }
+.eyebrow { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--bm-ink-muted); font-weight: 600; }
+.tabnum { font-variant-numeric: tabular-nums; }
+
+/* Nav */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bm-bg); }
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--bm-nav-bg); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--bm-hairline); }
+.nav .wrap { display: flex; align-items: center; gap: 16px; min-height: 48px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; }
+.brand-mark { width: 18px; height: 18px; flex: none; }
+.tabs { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+.tab { border: 0; background: transparent; font-size: 12px; padding: 6px 12px; border-radius: var(--bm-radius-pill); color: var(--bm-ink-muted); white-space: nowrap; }
+.tab[aria-current="page"] { color: var(--bm-ink); background: var(--bm-surface); }
+.here { font-size: 12px; padding: 4px 10px; border-radius: var(--bm-radius-pill); background: var(--bm-accent); color: var(--bm-on-accent); white-space: nowrap; }
+.here[hidden] { display: none; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: var(--bm-radius-pill); padding: 10px 20px; font-size: 15px; background: var(--bm-accent); color: var(--bm-on-accent); min-height: 40px; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn.secondary { background: var(--bm-surface); color: var(--bm-ink); }
+.btn.ghost { background: transparent; color: var(--bm-link); padding-left: 8px; padding-right: 8px; }
+.btn.danger { background: transparent; color: var(--bm-danger); }
+.btn.small { font-size: 13px; padding: 6px 14px; min-height: 32px; }
+.btn svg { width: 16px; height: 16px; }
+.link { color: var(--bm-link); background: none; border: 0; padding: 0; font-size: inherit; }
+.link::after { content: " \203A"; }
+
+/* Bands */
+.band { padding-block: 48px; }
+.band.alt { background: var(--bm-surface); }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.spacer { flex: 1; }
+
+/* ===== Present ===== */
+.stage { position: relative; background: var(--bm-stage); color: var(--bm-on-stage); overflow: hidden; }
+.stage .wrap { padding-block: 40px 28px; display: flex; flex-direction: column; gap: 28px; min-height: min(78vh, 760px); }
+.stage-top { display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; color: var(--bm-on-stage-muted); font-size: 14px; }
+.stage-top .live { display: inline-flex; align-items: center; gap: 6px; color: var(--bm-on-stage); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bm-live); display: inline-block; }
+.dot.pulse { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+.stage h1 { margin: 0; font-size: clamp(32px, 5.2vw, 64px); line-height: 1.06; max-width: 22ch; }
+.viz { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 240px; }
+.stage-foot { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; border-top: 1px solid var(--bm-stage-bar); padding-top: 20px; }
+.join { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.qr { width: 84px; height: 84px; flex: none; padding: 6px; border-radius: var(--bm-radius-sm); background: var(--bm-qr-light); }
+.qr img, .qr canvas { width: 100% !important; height: 100% !important; display: block; }
+.qr[hidden] { display: none; }
+.join-text { min-width: 0; }
+.join-text strong { display: block; font-size: 17px; }
+.join-text span { color: var(--bm-on-stage-muted); font-size: 13px; word-break: break-all; }
+.counters { margin-left: auto; display: flex; gap: 28px; }
+.counter b { display: block; font-size: 32px; line-height: 1; font-family: var(--bm-font-display); font-weight: var(--bm-display-weight); letter-spacing: var(--bm-display-tracking); }
+.counter span { font-size: 12px; color: var(--bm-on-stage-muted); }
+.stage:fullscreen .wrap { min-height: 100vh; max-width: none; padding-inline: 6vw; }
+.stage:fullscreen h1 { font-size: clamp(40px, 6vw, 96px); }
+.waiting { color: var(--bm-on-stage-muted); font-size: 20px; }
+
+/* Poll bars */
+.bars { display: flex; flex-direction: column; gap: 18px; }
+.bar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: end; }
+.bar-label { font-size: clamp(16px, 1.8vw, 22px); min-width: 0; overflow-wrap: anywhere; }
+.bar-val { font-size: clamp(18px, 2vw, 26px); font-weight: 600; text-align: right; }
+.bar-track { grid-column: 1 / -1; height: 14px; border-radius: var(--bm-radius-pill); background: var(--bm-stage-track); overflow: hidden; }
+.bar-fill { height: 100%; width: 0; border-radius: inherit; background: var(--bm-stage-bar); transition: width 600ms cubic-bezier(.2,.8,.2,1); }
+.bar-row.lead .bar-fill { background: var(--bm-stage-bar-lead); }
+.bar-row.lead .bar-val { color: var(--bm-stage-bar-lead); }
+
+/* Word cloud */
+.cloud { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 22px; padding-block: 12px; }
+.word { font-family: var(--bm-font-display); font-weight: var(--bm-display-weight); letter-spacing: var(--bm-display-tracking); line-height: 1.05; color: var(--bm-on-stage-muted); transition: font-size 500ms ease, color 500ms ease; overflow-wrap: anywhere; }
+.word.t1 { color: var(--bm-stage-bar-lead); }
+.word.t2 { color: var(--bm-on-stage); }
+
+/* Scale */
+.scale-viz { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px 48px; align-items: end; }
+.big-num { font-family: var(--bm-font-display); font-weight: var(--bm-display-weight); letter-spacing: -0.04em; font-size: clamp(88px, 13vw, 180px); line-height: 0.9; background: linear-gradient(135deg, var(--bm-highlight-a), var(--bm-highlight-b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.big-cap { color: var(--bm-on-stage-muted); font-size: 15px; margin-top: 8px; }
+.cols { display: flex; align-items: flex-end; gap: 10px; height: 200px; }
+.col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; min-width: 0; }
+.col-bar { width: 100%; max-width: 64px; border-radius: var(--bm-radius-sm); background: var(--bm-stage-bar); min-height: 4px; transition: height 600ms cubic-bezier(.2,.8,.2,1); }
+.col.lead .col-bar { background: var(--bm-stage-bar-lead); }
+.col small { color: var(--bm-on-stage-muted); font-size: 13px; }
+.scale-ends { display: flex; justify-content: space-between; color: var(--bm-on-stage-muted); font-size: 13px; grid-column: 2; gap: 12px; }
+@media (max-width: 640px) { .scale-viz { grid-template-columns: 1fr; } .scale-ends { grid-column: 1; } .counters { margin-left: 0; } }
+
+/* Reactions overlay */
+.float-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.floater { position: absolute; bottom: -40px; width: 34px; height: 34px; color: var(--bm-stage-bar-lead); animation: rise 2.8s ease-out forwards; }
+.floater.k-wow { color: var(--bm-highlight-a); }
+.floater.k-agree { color: var(--bm-on-stage); }
+@keyframes rise { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-70vh) scale(1.1); opacity: 0; } }
+
+/* Present controls */
+.controls { border-bottom: 1px solid var(--bm-hairline); }
+.controls .wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-block: 14px; }
+.toggle { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--bm-ink); background: var(--bm-surface); border: 0; border-radius: var(--bm-radius-pill); padding: 6px 14px; min-height: 32px; }
+.toggle[aria-pressed="true"] { background: var(--bm-accent-soft); color: var(--bm-link); }
+.confirm { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; }
+.kbd { font-size: 12px; color: var(--bm-ink-muted); }
+
+/* Question strip under the stage */
+.strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.chip-q { text-align: left; border: 0; border-radius: var(--bm-radius-lg); background: var(--bm-surface); padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.chip-q[aria-current="true"] { background: var(--bm-accent); color: var(--bm-on-accent); }
+.chip-q[aria-current="true"] .eyebrow { color: var(--bm-on-accent); opacity: 0.8; }
+.chip-q .q { font-weight: 600; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+
+/* ===== Questions editor ===== */
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px; align-items: start; }
+@media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+.card { background: var(--bm-surface-raised); border-radius: var(--bm-radius-lg); padding: 28px; box-shadow: var(--bm-shadow); border: var(--bm-card-border) solid var(--bm-hairline); min-width: 0; }
+.qlist { display: flex; flex-direction: column; }
+.qitem { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--bm-hairline); }
+.qitem:last-child { border-bottom: 0; }
+.qtype { width: 36px; height: 36px; border-radius: var(--bm-radius-sm); background: var(--bm-surface); display: grid; place-items: center; color: var(--bm-accent); }
+.qtype svg { width: 18px; height: 18px; }
+.qitem .q { font-weight: 600; overflow-wrap: anywhere; }
+.qitem .meta { font-size: 13px; color: var(--bm-ink-muted); }
+.qactions { display: flex; gap: 2px; flex-wrap: wrap; justify-content: flex-end; }
+.icon-btn { width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--bm-ink-muted); display: grid; place-items: center; }
+.icon-btn:hover { background: var(--bm-surface); color: var(--bm-ink); }
+.icon-btn svg { width: 16px; height: 16px; }
+.live-tag { font-size: 11px; font-weight: 600; color: var(--bm-live); text-transform: uppercase; letter-spacing: 0.06em; margin-left: 6px; }
+label.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--bm-ink-muted); }
+.input, textarea.input, select.input { width: 100%; border: 1px solid var(--bm-hairline); background: var(--bm-bg); border-radius: var(--bm-radius-sm); padding: 10px 14px; font-size: 16px; color: var(--bm-ink); }
+textarea.input { min-height: 132px; resize: vertical; line-height: 1.5; }
+.input:focus { outline: 2px solid var(--bm-accent); outline-offset: 0; border-color: transparent; }
+.seg { display: inline-flex; background: var(--bm-surface); border-radius: var(--bm-radius-pill); padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; padding: 7px 14px; border-radius: var(--bm-radius-pill); font-size: 14px; color: var(--bm-ink-muted); }
+.seg button[aria-pressed="true"] { background: var(--bm-surface-raised); color: var(--bm-ink); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+.check { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+.check input { width: 18px; height: 18px; accent-color: var(--bm-accent); }
+.empty { text-align: center; padding-block: 32px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+
+/* ===== Join (audience) ===== */
+.join-view { padding-block: 40px 120px; }
+.join-view h1 { font-size: clamp(28px, 6vw, 44px); line-height: 1.08; margin: 8px 0 0; }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+.opt { text-align: left; border: 0; border-radius: var(--bm-radius-lg); background: var(--bm-surface); padding: 18px 22px; font-size: 17px; display: flex; gap: 14px; align-items: center; min-height: 60px; overflow-wrap: anywhere; }
+.opt .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bm-hairline); flex: none; display: grid; place-items: center; }
+.opt[aria-pressed="true"] { background: var(--bm-accent-soft); }
+.opt[aria-pressed="true"] .radio { border-color: var(--bm-accent); background: var(--bm-accent); box-shadow: inset 0 0 0 4px var(--bm-surface); }
+.scale-pick { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 8px; }
+.scale-pick button { border: 0; border-radius: var(--bm-radius-sm); background: var(--bm-surface); min-height: 56px; font-size: 20px; font-weight: 600; }
+.scale-pick button[aria-pressed="true"] { background: var(--bm-accent); color: var(--bm-on-accent); }
+.ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--bm-ink-muted); gap: 12px; }
+.done { background: var(--bm-surface); border-radius: var(--bm-radius-lg); padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+.done strong { font-size: 20px; }
+.mini { display: flex; flex-direction: column; gap: 12px; }
+.mini .bar-track { background: var(--bm-surface); height: 10px; }
+.mini .bar-fill { background: var(--bm-bar); }
+.mini .bar-row.lead .bar-fill { background: var(--bm-bar-lead); }
+.mini .bar-row.lead .bar-val { color: var(--bm-link); }
+.mini .bar-label, .mini .bar-val { font-size: 15px; }
+.mini .cloud .word { color: var(--bm-ink-muted); }
+.mini .cloud .word.t1 { color: var(--bm-accent); }
+.mini .cloud .word.t2 { color: var(--bm-ink); }
+.react-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--bm-nav-bg); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-top: 1px solid var(--bm-hairline); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.react-bar .wrap { display: flex; justify-content: center; gap: 12px; padding-block: 12px; }
+.react { border: 0; border-radius: var(--bm-radius-pill); background: var(--bm-surface); padding: 10px 18px; display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--bm-ink); }
+.react svg { width: 18px; height: 18px; color: var(--bm-accent); }
+.react:active { transform: scale(0.94); }
+
+/* Toast + banner */
+.toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--bm-ink); color: var(--bm-bg); padding: 10px 18px; border-radius: var(--bm-radius-pill); font-size: 14px; z-index: 20; max-width: calc(100vw - 32px); }
+.banner { background: var(--bm-accent-soft); color: var(--bm-ink); font-size: 13px; }
+.banner .wrap { padding-block: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+</style>
+
+<div id="banner" class="banner" hidden><div class="wrap" id="banner-text"></div></div>
+<nav class="nav" aria-label="Brainmeter">
+  <div class="wrap">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="9" width="4" height="8" rx="2" fill="var(--bm-ink-muted)"/><rect x="7" y="2" width="4" height="15" rx="2" fill="var(--bm-accent)"/><rect x="13" y="6" width="4" height="11" rx="2" fill="var(--bm-ink-muted)"/></svg>
+      <span id="brand-title">Brainmeter</span>
+    </div>
+    <div class="tabs" id="tabs" role="tablist" hidden>
+      <button class="tab" data-view="present" id="tab-present">Present</button>
+      <button class="tab" data-view="edit" id="tab-edit">Questions</button>
+      <button class="tab" data-view="join" id="tab-join">Audience view</button>
+    </div>
+    <span class="here tabnum" id="here" hidden>1 here</span>
+  </div>
+</nav>
+<main id="view"></main>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(() => {
+"use strict";
+
+/* ---------- Icons (static, trusted markup) ---------- */
+const ICON = {
+  poll: '<svg viewBox="0 0 18 18" fill="currentColor"><rect x="1" y="3" width="11" height="3" rx="1.5"/><rect x="1" y="7.5" width="16" height="3" rx="1.5"/><rect x="1" y="12" width="7" height="3" rx="1.5"/></svg>',
+  words: '<svg viewBox="0 0 18 18" fill="currentColor"><circle cx="6" cy="7" r="4"/><circle cx="12.5" cy="10.5" r="3.5" opacity=".6"/><circle cx="5" cy="14" r="2" opacity=".4"/></svg>',
+  scale: '<svg viewBox="0 0 18 18" fill="currentColor"><rect x="1" y="11" width="3" height="5" rx="1.5"/><rect x="5.5" y="8" width="3" height="8" rx="1.5"/><rect x="10" y="5" width="3" height="11" rx="1.5"/><rect x="14.5" y="2" width="3" height="14" rx="1.5" opacity=".5"/></svg>',
+  up: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l4-4 4 4"/></svg>',
+  down: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>',
+  edit: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>',
+  trash: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>',
+  play: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.2v9.6c0 .5.6.8 1 .5l7-4.8c.4-.3.4-.8 0-1.1l-7-4.8c-.4-.2-1 0-1 .6z"/></svg>',
+  prev: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>',
+  next: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>',
+  expand: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>',
+  love: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>',
+  agree: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-width="2"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>',
+  wow: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 8.7l7.1-.6z"/></svg>'
+};
+const TYPE_LABEL = { poll: "Poll", words: "Word cloud", scale: "Scale" };
+const REACTIONS = [["love", "Love"], ["agree", "Agree"], ["wow", "Wow"]];
+
+/* ---------- DOM helper: text always via textContent ---------- */
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (k === "html") el.innerHTML = v; /* only for ICON constants */
+    else if (k === "style") el.style.cssText = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+const $ = (id) => document.getElementById(id);
+const uidGen = () => "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const clampStr = (s, n) => String(s == null ? "" : s).slice(0, n);
+function safeStore(fn) { try { return fn(); } catch (e) { return null; } }
+
+/* ---------- App state ---------- */
+const S = {
+  mode: "loading",          // "live" (db) | "preview" (local only)
+  uid: null,
+  canEdit: false,
+  session: {},
+  questions: [],
+  responses: [],            // [{id, answers:{qid:{v, round}}}]
+  mine: {},                 // my answers
+  hereCount: 0,
+  view: null,
+  store: null,
+  room: null
+};
+
+/* ---------- Stores ---------- */
+function dbStore(db, uid) {
+  const err = (e) => { console.warn(e); if (e && e.code === "revoked") toast("This page lost access to live data."); };
+  return {
+    onSession: (cb) => db.doc("meta/session").onSnapshot((s) => cb(s.exists ? s.data() : {}), err),
+    onQuestions: (cb) => db.collection("questions").orderBy("order").onSnapshot((s) => cb(s.docs.map((d) => Object.assign({ id: d.id }, d.data()))), err),
+    onResponses: (cb) => db.collection("responses").limit(1000).onSnapshot((s) => cb(s.docs.map((d) => Object.assign({ id: d.id }, d.data()))), err),
+    setSession: (patch) => db.doc("meta/session").set(Object.assign({}, S.session, patch)),
+    saveQuestion: (q) => { const body = Object.assign({}, q); delete body.id; return db.doc("questions/" + q.id).set(body); },
+    deleteQuestion: (id) => db.doc("questions/" + id).delete(),
+    saveMine: (answers) => uid ? db.doc("responses/" + uid).set({ answers, at: Date.now() }) : Promise.reject({ code: "no_user" })
+  };
+}
+function localStore() {
+  /* Preview mode: everything lives in this tab. Used when opened outside a claude.ai viewer. */
+  const L = { session: {}, questions: [], responses: {} };
+  const subs = { s: [], q: [], r: [] };
+  const fire = () => {
+    subs.s.forEach((f) => f(Object.assign({}, L.session)));
+    subs.q.forEach((f) => f(L.questions.slice().sort((a, b) => a.order - b.order)));
+    subs.r.forEach((f) => f(Object.entries(L.responses).map(([id, v]) => Object.assign({ id }, v))));
+  };
+  const sub = (k) => (cb) => { subs[k].push(cb); setTimeout(fire, 0); return () => {}; };
+  return {
+    onSession: sub("s"), onQuestions: sub("q"), onResponses: sub("r"),
+    setSession: async (p) => { Object.assign(L.session, p); fire(); },
+    saveQuestion: async (q) => { const i = L.questions.findIndex((x) => x.id === q.id); if (i >= 0) L.questions[i] = q; else L.questions.push(q); fire(); },
+    deleteQuestion: async (id) => { L.questions = L.questions.filter((q) => q.id !== id); fire(); },
+    saveMine: async (answers) => { L.responses.local = { answers, at: Date.now() }; fire(); }
+  };
+}
+
+/* ---------- Starter content (written only when the presenter asks) ---------- */
+function starterQuestions() {
+  return [
+    { type: "words", prompt: "In one word, how are you feeling today?", options: [], scale: null },
+    { type: "poll", prompt: "Which topic should we go deeper on?", options: ["Product roadmap", "Customer stories", "Team rituals", "Open Q&A"], scale: null },
+    { type: "scale", prompt: "How confident are you about next quarter?", options: [], scale: { max: 5, minLabel: "Not at all", maxLabel: "Very" } }
+  ].map((q, i) => Object.assign({ id: uidGen() + i, order: i + 1, round: 1 }, q));
+}
+
+/* ---------- Aggregation ---------- */
+function answersFor(q) {
+  const out = [];
+  for (const r of S.responses) {
+    const a = r.answers && r.answers[q.id];
+    if (a && a.round === (q.round || 1) && a.v != null) out.push(a.v);
+  }
+  return out;
+}
+function aggregate(q) {
+  const vals = answersFor(q);
+  if (q.type === "poll") {
+    const counts = q.options.map(() => 0);
+    vals.forEach((v) => { if (Number.isInteger(v) && v >= 0 && v < counts.length) counts[v]++; });
+    return { n: vals.length, counts };
+  }
+  if (q.type === "words") {
+    const map = new Map();
+    vals.forEach((arr) => (Array.isArray(arr) ? arr : []).slice(0, 3).forEach((w) => {
+      const label = clampStr(w, 25).trim();
+      if (!label) return;
+      const key = label.toLowerCase();
+      const e = map.get(key) || { label, c: 0 };
+      e.c++; map.set(key, e);
+    }));
+    return { n: vals.length, words: [...map.values()].sort((a, b) => b.c - a.c).slice(0, 60) };
+  }
+  const max = (q.scale && q.scale.max) || 5;
+  const counts = Array.from({ length: max }, () => 0);
+  let sum = 0, n = 0;
+  vals.forEach((v) => { if (Number.isInteger(v) && v >= 1 && v <= max) { counts[v - 1]++; sum += v; n++; } });
+  return { n, counts, avg: n ? sum / n : 0, max };
+}
+
+/* ---------- Visualisations (shared by stage + audience mini view) ---------- */
+function vizPoll(q, ag) {
+  const total = Math.max(1, ag.n);
+  const top = Math.max(...ag.counts);
+  return h("div", { class: "bars" }, q.options.map((o, i) => {
+    const pct = Math.round((ag.counts[i] / total) * 100);
+    const row = h("div", { class: "bar-row" + (top > 0 && ag.counts[i] === top ? " lead" : "") },
+      h("div", { class: "bar-label", text: o }),
+      h("div", { class: "bar-val tabnum", text: pct + "%" }),
+      h("div", { class: "bar-track" }, h("div", { class: "bar-fill", "data-w": pct })));
+    return row;
+  }));
+}
+function vizWords(ag, big) {
+  if (!ag.words.length) return null;
+  const max = ag.words[0].c;
+  // Largest in the middle: alternate placement left/right.
+  const arranged = [];
+  ag.words.forEach((w, i) => (i % 2 ? arranged.push(w) : arranged.unshift(w)));
+  const [lo, hi] = big ? [18, 88] : [14, 40];
+  return h("div", { class: "cloud" }, arranged.map((w) => {
+    const rank = ag.words.indexOf(w);
+    const size = lo + (hi - lo) * Math.sqrt(w.c / max);
+    return h("span", { class: "word" + (rank === 0 ? " t1" : rank < 5 ? " t2" : ""), style: "font-size:" + size.toFixed(1) + "px", title: w.c + (w.c === 1 ? " mention" : " mentions"), text: w.label });
+  }));
+}
+function vizScale(q, ag) {
+  const top = Math.max(...ag.counts);
+  const peak = Math.max(1, top);
+  return h("div", { class: "scale-viz" },
+    h("div", {}, h("div", { class: "big-num tabnum", text: ag.n ? ag.avg.toFixed(1) : "0.0" }), h("div", { class: "big-cap", text: "Average out of " + ag.max })),
+    h("div", { class: "cols" }, ag.counts.map((c, i) => h("div", { class: "col" + (top > 0 && c === top ? " lead" : "") },
+      h("small", { class: "tabnum", text: c }),
+      h("div", { class: "col-bar", "data-h": Math.round((c / peak) * 100) }),
+      h("small", { text: i + 1 })))),
+    h("div", { class: "scale-ends" }, h("span", { text: (q.scale && q.scale.minLabel) || "" }), h("span", { text: (q.scale && q.scale.maxLabel) || "" })));
+}
+function viz(q, big) {
+  const ag = aggregate(q);
+  let node = null;
+  if (q.type === "poll") node = vizPoll(q, ag);
+  else if (q.type === "words") node = vizWords(ag, big);
+  else node = vizScale(q, ag);
+  return { node, n: ag.n };
+}
+function animateIn(root) {
+  // Set widths/heights on the next frame so CSS transitions run from the previous value.
+  requestAnimationFrame(() => {
+    root.querySelectorAll("[data-w]").forEach((el) => { el.style.width = el.dataset.w + "%"; });
+    root.querySelectorAll("[data-h]").forEach((el) => { el.style.height = el.dataset.h + "%"; });
+  });
+}
+/* Keep bar elements between renders so widths animate instead of jumping. */
+function patchViz(container, fresh) {
+  const old = container.firstElementChild;
+  if (old && fresh && old.className === fresh.className && old.childElementCount === fresh.childElementCount && !fresh.classList.contains("cloud")) {
+    const oldW = [...old.querySelectorAll("[data-w],[data-h]")];
+    const newW = [...fresh.querySelectorAll("[data-w],[data-h]")];
+    newW.forEach((el, i) => {
+      if (oldW[i]) { if (el.dataset.w != null) el.style.width = oldW[i].style.width; if (el.dataset.h != null) el.style.height = oldW[i].style.height; }
+    });
+  }
+  container.replaceChildren(fresh || "");
+  if (fresh) animateIn(container);
+}
+
+/* ---------- Toast ---------- */
+let toastT = 0;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3200);
+}
+const fail = (what) => (e) => { console.warn(what, e); toast(what + " didn't save. Check your connection and try again."); };
+
+/* ---------- Routing ---------- */
+const VIEWS = ["present", "edit", "join"];
+function currentView() {
+  const h0 = location.hash.replace("#", "");
+  if (!S.canEdit) return "join";
+  return VIEWS.includes(h0) ? h0 : "present";
+}
+function go(v) { if (location.hash !== "#" + v) location.hash = v; else render(true); }
+window.addEventListener("hashchange", () => render(true));
+
+/* ---------- Helpers ---------- */
+const activeQ = () => S.questions.find((q) => q.id === S.session.activeId) || null;
+const idxOf = (q) => S.questions.findIndex((x) => x.id === (q && q.id));
+function setActive(q) {
+  return S.store.setSession({ activeId: q ? q.id : null, hidden: false }).catch(fail("Switching questions"));
+}
+
+/* ---------- Render ---------- */
+let rafPending = false;
+function schedule() { if (!rafPending) { rafPending = true; requestAnimationFrame(() => { rafPending = false; render(false); }); } }
+
+function render(viewChanged) {
+  const v = currentView();
+  const changed = viewChanged || v !== S.view;
+  S.view = v;
+  $("brand-title").textContent = S.session.title || "Brainmeter";
+  $("tabs").hidden = !S.canEdit;
+  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-current", t.dataset.view === v ? "page" : "false"));
+  const here = $("here");
+  here.hidden = S.hereCount < 1;
+  here.textContent = S.hereCount + " here";
+  if (v === "present") renderPresent(changed);
+  else if (v === "edit") renderEdit(changed);
+  else renderJoin(changed);
+}
+
+/* ===== Present ===== */
+let presentEls = null;
+let confirmReset = false;
+function renderPresent(rebuild) {
+  const main = $("view");
+  if (rebuild || !presentEls) {
+    const vizBox = h("div", { class: "viz", id: "viz" });
+    const layer = h("div", { class: "float-layer", id: "float-layer", "aria-hidden": "true" });
+    const qrBox = h("div", { class: "qr", id: "qr", hidden: true });
+    const stage = h("section", { class: "stage", id: "stage", "aria-live": "polite" },
+      h("div", { class: "wrap" },
+        h("div", { class: "stage-top", id: "stage-top" }),
+        h("h1", { class: "display", id: "stage-q" }),
+        vizBox,
+        h("div", { class: "stage-foot" },
+          h("div", { class: "join" }, qrBox, h("div", { class: "join-text" }, h("strong", { text: "Join on your phone" }), h("span", { id: "join-url" }))),
+          h("div", { class: "counters" },
+            h("div", { class: "counter" }, h("b", { class: "tabnum", id: "c-resp", text: "0" }), h("span", { text: "Responses" })),
+            h("div", { class: "counter" }, h("b", { class: "tabnum", id: "c-here", text: "0" }), h("span", { text: "In the room" }))))),
+      layer);
+    const controls = h("div", { class: "controls" }, h("div", { class: "wrap", id: "controls" }));
+    const strip = h("section", { class: "band" }, h("div", { class: "wrap stack" },
+      h("div", { class: "row" }, h("div", { class: "eyebrow", text: "Run of show" }), h("span", { class: "spacer" }), h("button", { class: "link", onclick: () => go("edit"), text: "Edit questions" })),
+      h("div", { class: "strip", id: "strip" })));
+    main.replaceChildren(stage, controls, strip);
+    presentEls = { vizBox, qrBox, lastQrUrl: null, lastKey: null };
+  }
+  const q = activeQ();
+  const i = idxOf(q);
+  // Top line
+  const top = $("stage-top");
+  top.replaceChildren(
+    h("span", { class: "live" }, h("span", { class: "dot" + (q && !S.session.locked ? " pulse" : "") }), q ? (S.session.locked ? "Voting closed" : "Live") : "Not started"),
+    q ? h("span", { class: "tabnum", text: "Question " + (i + 1) + " of " + S.questions.length }) : null,
+    q ? h("span", { text: TYPE_LABEL[q.type] }) : null,
+    S.mode === "preview" ? h("span", { text: "Preview mode" }) : null);
+  $("stage-q").textContent = q ? q.prompt : (S.questions.length ? "Ready when you are." : "Add your first question.");
+  // Viz
+  const key = q ? q.id + ":" + (q.round || 1) + ":" + !!S.session.hidden : "none";
+  let n = 0;
+  if (!q) {
+    presentEls.vizBox.replaceChildren(h("p", { class: "waiting", text: S.questions.length ? "Pick a question below or press Next to go live." : "Your questions show here once you add them." }),
+      S.questions.length ? h("div", {}, h("button", { class: "btn", onclick: () => setActive(S.questions[0]), html: ICON.play + "<span>Start with question 1</span>" })) : h("div", {}, h("button", { class: "btn", onclick: () => go("edit"), text: "Add questions" })));
+  } else {
+    const r = viz(q, true);
+    n = r.n;
+    if (S.session.hidden) presentEls.vizBox.replaceChildren(h("p", { class: "waiting", text: "Results are hidden. " + n + (n === 1 ? " response" : " responses") + " so far." }));
+    else if (!n) presentEls.vizBox.replaceChildren(h("p", { class: "waiting", text: "Waiting for the first response." }));
+    else { if (presentEls.lastKey !== key) presentEls.vizBox.replaceChildren(); patchViz(presentEls.vizBox, r.node); }
+  }
+  presentEls.lastKey = key;
+  $("c-resp").textContent = n;
+  $("c-here").textContent = Math.max(0, S.hereCount - 1);
+  // Join line + QR
+  const url = S.session.joinUrl || "";
+  $("join-url").textContent = url || "Share this page's link with your audience.";
+  if (url !== presentEls.lastQrUrl) {
+    presentEls.lastQrUrl = url;
+    const box = presentEls.qrBox;
+    box.replaceChildren();
+    if (url && window.QRCode) {
+      try {
+        const cs = getComputedStyle(document.documentElement);
+        new window.QRCode(box, { text: url, width: 144, height: 144, colorDark: cs.getPropertyValue("--bm-qr-dark").trim() || "#000", colorLight: cs.getPropertyValue("--bm-qr-light").trim() || "#fff", correctLevel: window.QRCode.CorrectLevel.M });
+        box.hidden = false;
+      } catch (e) { box.hidden = true; }
+    } else box.hidden = true;
+  }
+  // Controls
+  const c = $("controls");
+  const hasPrev = i > 0, hasNext = i < S.questions.length - 1;
+  c.replaceChildren(
+    h("button", { class: "btn secondary small", id: "btn-prev", disabled: !hasPrev, onclick: () => setActive(S.questions[i - 1]), html: ICON.prev + "<span>Previous</span>" }),
+    h("button", { class: "btn small", id: "btn-next", disabled: !(hasNext || (!q && S.questions.length)), onclick: () => setActive(S.questions[q ? i + 1 : 0]), html: "<span>Next</span>" + ICON.next }),
+    h("span", { class: "spacer" }),
+    q ? h("button", { class: "toggle", id: "tg-hide", "aria-pressed": String(!!S.session.hidden), onclick: () => S.store.setSession({ hidden: !S.session.hidden }).catch(fail("Hiding results")), text: S.session.hidden ? "Show results" : "Hide results" }) : null,
+    q ? h("button", { class: "toggle", id: "tg-lock", "aria-pressed": String(!!S.session.locked), onclick: () => S.store.setSession({ locked: !S.session.locked }).catch(fail("Closing voting")), text: S.session.locked ? "Reopen voting" : "Close voting" }) : null,
+    q ? (confirmReset
+      ? h("span", { class: "confirm" }, h("span", { text: "Clear all responses to this question?" }),
+          h("button", { class: "btn danger small", id: "btn-reset-yes", onclick: () => { confirmReset = false; S.store.saveQuestion(Object.assign({}, q, { round: (q.round || 1) + 1 })).catch(fail("Clearing responses")); }, text: "Clear" }),
+          h("button", { class: "btn ghost small", onclick: () => { confirmReset = false; render(false); }, text: "Cancel" }))
+      : h("button", { class: "toggle", id: "btn-reset", onclick: () => { confirmReset = true; render(false); }, text: "Clear responses" })) : null,
+    h("button", { class: "toggle", id: "btn-full", onclick: () => { const s = $("stage"); (s.requestFullscreen ? s.requestFullscreen() : Promise.reject()).catch(() => toast("Full screen isn't available here.")); }, html: ICON.expand + "<span>Full screen</span>" }),
+    h("span", { class: "kbd", text: "Arrow keys switch questions" }));
+  // Strip
+  const strip = $("strip");
+  strip.replaceChildren(...(S.questions.length ? S.questions.map((x, k) =>
+    h("button", { class: "chip-q", "aria-current": String(x.id === S.session.activeId), onclick: () => setActive(x) },
+      h("span", { class: "eyebrow", text: (k + 1) + " · " + TYPE_LABEL[x.type] }),
+      h("span", { class: "q", text: x.prompt }))) : [h("p", { class: "muted", text: "No questions yet." })]));
+}
+document.addEventListener("keydown", (e) => {
+  if (S.view !== "present" || e.target.closest("input,textarea,select")) return;
+  const i = idxOf(activeQ());
+  if (e.key === "ArrowRight" && i < S.questions.length - 1) setActive(S.questions[i + 1]);
+  if (e.key === "ArrowLeft" && i > 0) setActive(S.questions[i - 1]);
+});
+
+/* ===== Questions editor ===== */
+let draft = null;           // question being composed
+let confirmDel = null;
+function blankDraft(type) { return { id: null, type: type || "poll", prompt: "", optionsText: "", scaleMax: 5, minLabel: "Not at all", maxLabel: "Very" }; }
+function renderEdit(rebuild) {
+  const main = $("view");
+  if (rebuild || !$("qlist")) {
+    if (!draft) draft = blankDraft();
+    main.replaceChildren(
+      h("section", { class: "band" }, h("div", { class: "wrap stack" },
+        h("div", { class: "eyebrow", text: "Questions" }),
+        h("h1", { class: "display", style: "margin:0;font-size:clamp(32px,5vw,56px);line-height:1.05", text: "Ask the room." }),
+        h("p", { class: "muted", style: "margin:0;max-width:56ch", text: "Write polls, word clouds and rating scales. Press Present on any question to put it on screen and on every phone in the room." }))),
+      h("section", { class: "band alt" }, h("div", { class: "wrap grid-2" },
+        h("div", { class: "card" }, h("div", { class: "qlist", id: "qlist" })),
+        h("div", { class: "stack" }, h("div", { class: "card", id: "composer" }), h("div", { class: "card", id: "settings" })))));
+    renderComposer();
+    renderSettings();
+  }
+  // List
+  const list = $("qlist");
+  if (!S.questions.length) {
+    list.replaceChildren(h("div", { class: "empty" },
+      h("strong", { text: "No questions yet" }),
+      h("p", { class: "muted", style: "margin:0", text: "Write your own with the form, or start from three example questions you can edit." }),
+      h("button", { class: "btn secondary", id: "btn-starter", onclick: () => Promise.all(starterQuestions().map((q) => S.store.saveQuestion(q))).catch(fail("Example questions")), text: "Add example questions" })));
+    return;
+  }
+  list.replaceChildren(...S.questions.map((q, i) => {
+    const live = q.id === S.session.activeId;
+    const n = answersFor(q).length;
+    return h("div", { class: "qitem" },
+      h("div", { class: "qtype", html: ICON[q.type] }),
+      h("div", { style: "min-width:0" },
+        h("div", { class: "q" }, q.prompt, live ? h("span", { class: "live-tag", text: "Live" }) : null),
+        h("div", { class: "meta tabnum", text: TYPE_LABEL[q.type] + " · " + n + (n === 1 ? " response" : " responses") })),
+      confirmDel === q.id
+        ? h("div", { class: "confirm" },
+            h("button", { class: "btn danger small", onclick: () => { confirmDel = null; S.store.deleteQuestion(q.id).then(() => live && S.store.setSession({ activeId: null })).catch(fail("Deleting")); }, text: "Delete" }),
+            h("button", { class: "btn ghost small", onclick: () => { confirmDel = null; render(false); }, text: "Keep" }))
+        : h("div", { class: "qactions" },
+            h("button", { class: "icon-btn", title: "Present this question", "aria-label": "Present " + q.prompt, onclick: () => { setActive(q); go("present"); }, html: ICON.play }),
+            h("button", { class: "icon-btn", title: "Move up", "aria-label": "Move up", disabled: i === 0, onclick: () => swap(i, i - 1), html: ICON.up }),
+            h("button", { class: "icon-btn", title: "Move down", "aria-label": "Move down", disabled: i === S.questions.length - 1, onclick: () => swap(i, i + 1), html: ICON.down }),
+            h("button", { class: "icon-btn", title: "Edit", "aria-label": "Edit", onclick: () => { draft = toDraft(q); renderComposer(); $("f-prompt").focus(); }, html: ICON.edit }),
+            h("button", { class: "icon-btn", title: "Delete", "aria-label": "Delete", onclick: () => { confirmDel = q.id; render(false); }, html: ICON.trash })));
+  }));
+}
+function swap(a, b) {
+  const qa = S.questions[a], qb = S.questions[b];
+  Promise.all([S.store.saveQuestion(Object.assign({}, qa, { order: qb.order })), S.store.saveQuestion(Object.assign({}, qb, { order: qa.order }))]).catch(fail("Reordering"));
+}
+function toDraft(q) {
+  return { id: q.id, type: q.type, prompt: q.prompt, optionsText: (q.options || []).join("\n"), scaleMax: (q.scale && q.scale.max) || 5, minLabel: (q.scale && q.scale.minLabel) || "", maxLabel: (q.scale && q.scale.maxLabel) || "", order: q.order, round: q.round };
+}
+function renderComposer() {
+  const box = $("composer");
+  if (!box) return;
+  const d = draft;
+  const seg = h("div", { class: "seg", role: "group", "aria-label": "Question type" },
+    Object.entries(TYPE_LABEL).map(([k, label]) => h("button", { type: "button", "aria-pressed": String(d.type === k), onclick: () => { d.type = k; renderComposer(); }, text: label })));
+  const extra = d.type === "poll"
+    ? h("label", { class: "field" }, "Options, one per line (2 to 8)", h("textarea", { class: "input", id: "f-options", oninput: (e) => (d.optionsText = e.target.value), placeholder: "Option A\nOption B" }))
+    : d.type === "scale"
+      ? h("div", { class: "stack" },
+          h("label", { class: "field" }, "Points", h("select", { class: "input", id: "f-max", onchange: (e) => (d.scaleMax = +e.target.value) }, [5, 7, 10].map((n) => h("option", { value: n, selected: d.scaleMax === n, text: "1 to " + n })))),
+          h("div", { class: "row", style: "align-items:stretch" },
+            h("label", { class: "field", style: "flex:1;min-width:140px" }, "Low end label", h("input", { class: "input", id: "f-min", maxlength: 40, oninput: (e) => (d.minLabel = e.target.value) })),
+            h("label", { class: "field", style: "flex:1;min-width:140px" }, "High end label", h("input", { class: "input", id: "f-maxl", maxlength: 40, oninput: (e) => (d.maxLabel = e.target.value) }))))
+      : h("p", { class: "muted", style: "margin:0;font-size:14px", text: "Each person can send up to three words. Repeated words grow larger." });
+  const form = h("form", { class: "stack", onsubmit: (e) => { e.preventDefault(); saveDraft(); } },
+    h("div", { class: "row" }, h("strong", { style: "font-size:20px", text: d.id ? "Edit question" : "New question" }), h("span", { class: "spacer" }), seg),
+    h("label", { class: "field" }, "Question", h("input", { class: "input", id: "f-prompt", maxlength: 160, required: true, placeholder: "What should we ask?", oninput: (e) => (d.prompt = e.target.value) })),
+    extra,
+    h("div", { class: "row" },
+      h("button", { class: "btn", type: "submit", id: "f-save", text: d.id ? "Save changes" : "Add question" }),
+      d.id ? h("button", { class: "btn ghost", type: "button", onclick: () => { draft = blankDraft(d.type); renderComposer(); }, text: "Cancel" }) : null));
+  box.replaceChildren(form);
+  $("f-prompt").value = d.prompt;
+  if ($("f-options")) $("f-options").value = d.optionsText;
+  if ($("f-min")) { $("f-min").value = d.minLabel; $("f-maxl").value = d.maxLabel; }
+}
+function saveDraft() {
+  const d = draft;
+  const prompt = d.prompt.trim();
+  if (!prompt) return toast("Write the question first.");
+  const options = d.optionsText.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 8).map((s) => clampStr(s, 80));
+  if (d.type === "poll" && options.length < 2) return toast("A poll needs at least two options.");
+  const prev = d.id && S.questions.find((q) => q.id === d.id);
+  const q = {
+    id: d.id || uidGen(),
+    type: d.type,
+    prompt: clampStr(prompt, 160),
+    options: d.type === "poll" ? options : [],
+    scale: d.type === "scale" ? { max: d.scaleMax, minLabel: clampStr(d.minLabel, 40), maxLabel: clampStr(d.maxLabel, 40) } : null,
+    order: prev ? prev.order : (S.questions.reduce((m, x) => Math.max(m, x.order || 0), 0) + 1),
+    // Changing a poll's options or a scale's range starts a fresh round so old answers can't misalign.
+    round: prev ? ((prev.type !== d.type || JSON.stringify(prev.options) !== JSON.stringify(options) || (prev.scale && prev.scale.max) !== d.scaleMax) ? (prev.round || 1) + 1 : (prev.round || 1)) : 1
+  };
+  S.store.saveQuestion(q).then(() => { toast(d.id ? "Saved" : "Question added"); draft = blankDraft(d.type); renderComposer(); }).catch(fail("The question"));
+}
+function renderSettings() {
+  const box = $("settings");
+  if (!box) return;
+  const s = S.session;
+  let title = s.title || "", url = s.joinUrl || "";
+  box.replaceChildren(h("form", { class: "stack", onsubmit: (e) => { e.preventDefault(); S.store.setSession({ title: clampStr(title.trim(), 60), joinUrl: /^https:\/\//.test(url.trim()) ? url.trim() : "" }).then(() => toast("Session saved")).catch(fail("Session")); } },
+    h("strong", { style: "font-size:20px", text: "Session" }),
+    h("label", { class: "field" }, "Session name", h("input", { class: "input", id: "s-title", maxlength: 60, placeholder: "Quarterly all-hands", oninput: (e) => (title = e.target.value) })),
+    h("label", { class: "field" }, "Audience link (shown with a QR code on the stage)", h("input", { class: "input", id: "s-url", type: "url", placeholder: "https://claude.ai/artifact/…", oninput: (e) => (url = e.target.value) })),
+    h("label", { class: "check" }, h("input", { type: "checkbox", id: "s-show", checked: s.showResults !== false, onchange: (e) => S.store.setSession({ showResults: e.target.checked }).catch(fail("Setting")) }), "Show live results on phones after people answer"),
+    h("div", {}, h("button", { class: "btn secondary", type: "submit", text: "Save session" }))));
+  $("s-title").value = title; $("s-url").value = url;
+}
+
+/* ===== Join (audience) ===== */
+let joinKey = null, pick = null, wordsDraft = ["", "", ""], editing = false;
+function renderJoin(rebuild) {
+  const main = $("view");
+  const q = activeQ();
+  const mine = q && S.mine[q.id] && S.mine[q.id].round === (q.round || 1) ? S.mine[q.id] : null;
+  const key = [q ? q.id : "-", q ? q.round : 0, !!mine, editing, !!S.session.locked, S.uid ? 1 : 0].join("|");
+  if (rebuild || key !== joinKey || !$("join-root")) {
+    if (!q || (q && joinKey && joinKey.split("|")[0] !== q.id)) { pick = null; wordsDraft = ["", "", ""]; editing = false; }
+    joinKey = key;
+    const content = h("div", { class: "wrap narrow stack", id: "join-root", style: "gap:28px" });
+    if (!q) {
+      content.append(h("div", { class: "stack", style: "padding-block:10vh;text-align:center;align-items:center" },
+        h("span", { class: "eyebrow" }, h("span", { class: "dot pulse", style: "margin-right:8px" }), "Connected"),
+        h("h1", { class: "display", text: "Waiting for the presenter." }),
+        h("p", { class: "muted", style: "margin:0", text: "The first question appears here as soon as it goes live." })));
+    } else {
+      content.append(h("div", {},
+        h("span", { class: "eyebrow", text: TYPE_LABEL[q.type] + (S.session.locked ? " · Voting closed" : " · Live") }),
+        h("h1", { class: "display", text: q.prompt })));
+      if (!S.uid && S.mode === "live") content.append(h("p", { class: "muted", text: "Sign in to claude.ai to answer. You can still watch the results." }));
+      else if (S.session.locked && !mine) content.append(h("div", { class: "done" }, h("strong", { text: "Voting is closed." }), h("span", { class: "muted", text: "Watch the screen for results." })));
+      else if (mine && !editing) content.append(h("div", { class: "done" },
+        h("strong", { text: q.type === "words" ? "Words sent." : "Vote recorded." }),
+        h("span", { class: "muted", text: summary(q, mine.v) }),
+        S.session.locked ? null : h("div", {}, h("button", { class: "link", id: "btn-change", onclick: () => { editing = true; seedDraft(q, mine.v); render(false); }, text: "Change answer" }))));
+      else content.append(answerForm(q));
+      content.append(h("div", { id: "mini", class: "mini" }));
+    }
+    main.replaceChildren(h("section", { class: "join-view" }, content), reactBar());
+  }
+  // Live mini results
+  const miniBox = $("mini");
+  if (miniBox && q) {
+    const showIt = S.session.showResults !== false && !S.session.hidden && (mine || S.session.locked || S.canEdit);
+    if (!showIt) miniBox.replaceChildren();
+    else {
+      const r = viz(q, false);
+      if (!r.n) miniBox.replaceChildren(h("p", { class: "muted", text: "Results appear as people answer." }));
+      else {
+        const head = h("div", { class: "row" }, h("span", { class: "eyebrow", text: "Live results" }), h("span", { class: "spacer" }), h("span", { class: "muted tabnum", style: "font-size:13px", text: r.n + (r.n === 1 ? " response" : " responses") }));
+        if (!miniBox.firstElementChild || miniBox.dataset.k !== q.id) { miniBox.replaceChildren(head, h("div", {})); miniBox.dataset.k = q.id; }
+        else miniBox.firstElementChild.replaceWith(head);
+        patchViz(miniBox.lastElementChild, r.node);
+      }
+    }
+  }
+}
+function seedDraft(q, v) {
+  if (q.type === "words") wordsDraft = [0, 1, 2].map((k) => (Array.isArray(v) && v[k]) || "");
+  else pick = v;
+}
+function summary(q, v) {
+  if (q.type === "poll") return "You picked " + (q.options[v] || "an option") + ".";
+  if (q.type === "words") return "You sent " + (Array.isArray(v) ? v.join(", ") : "") + ".";
+  return "You rated it " + v + " out of " + ((q.scale && q.scale.max) || 5) + ".";
+}
+function answerForm(q) {
+  const submit = (v) => {
+    const answers = Object.assign({}, S.mine, { [q.id]: { v, round: q.round || 1, at: Date.now() } });
+    S.mine = answers; editing = false;
+    S.store.saveMine(answers).catch(fail("Your answer"));
+    render(false);
+  };
+  if (q.type === "poll") {
+    const btn = h("button", { class: "btn", id: "btn-vote", disabled: pick == null, onclick: () => pick != null && submit(pick), text: "Vote" });
+    return h("div", { class: "stack" },
+      h("div", { class: "opts", role: "radiogroup" }, q.options.map((o, i) => h("button", { class: "opt", role: "radio", "aria-checked": String(pick === i), "aria-pressed": String(pick === i), onclick: (e) => { pick = i; e.currentTarget.parentNode.querySelectorAll(".opt").forEach((b, k) => { b.setAttribute("aria-pressed", String(k === i)); b.setAttribute("aria-checked", String(k === i)); }); btn.disabled = false; } }, h("span", { class: "radio" }), h("span", { text: o })))),
+      h("div", {}, btn));
+  }
+  if (q.type === "words") {
+    return h("form", { class: "stack", onsubmit: (e) => { e.preventDefault(); const ws = wordsDraft.map((w) => clampStr(w.trim(), 25)).filter(Boolean); if (!ws.length) return toast("Type at least one word."); submit(ws); } },
+      [0, 1, 2].map((k) => h("input", { class: "input", id: "w-" + k, maxlength: 25, autocomplete: "off", placeholder: k === 0 ? "Your word" : "Another word (optional)", value: wordsDraft[k], oninput: (e) => (wordsDraft[k] = e.target.value) })),
+      h("div", {}, h("button", { class: "btn", type: "submit", id: "btn-send", text: "Send" })));
+  }
+  const max = (q.scale && q.scale.max) || 5;
+  return h("div", { class: "stack" },
+    h("div", { class: "scale-pick", style: "--n:" + max, role: "radiogroup" }, Array.from({ length: max }, (_, k) => h("button", { "aria-pressed": String(pick === k + 1), "aria-label": String(k + 1), onclick: () => submit(k + 1), text: k + 1 }))),
+    h("div", { class: "ends" }, h("span", { text: (q.scale && q.scale.minLabel) || "" }), h("span", { text: (q.scale && q.scale.maxLabel) || "" })));
+}
+let lastReact = 0;
+function reactBar() {
+  return h("div", { class: "react-bar" }, h("div", { class: "wrap" }, REACTIONS.map(([k, label]) =>
+    h("button", { class: "react", "aria-label": "Send " + label, onclick: () => {
+      const now = Date.now(); if (now - lastReact < 350) return; lastReact = now;
+      if (S.room) S.room.emit("reaction", { k }).catch(() => {}); else floatReaction(k);
+    } }, h("span", { html: ICON[k], style: "display:inline-flex" }), h("span", { text: label })))));
+}
+function floatReaction(k) {
+  const layer = $("float-layer");
+  if (!layer || !ICON[k]) return;
+  if (layer.childElementCount > 40) return;
+  const el = h("div", { class: "floater k-" + k, html: ICON[k], style: "left:" + (8 + Math.random() * 84).toFixed(1) + "%" });
+  layer.append(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+/* ---------- Boot ---------- */
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => go(t.dataset.view)));
+
+function startData(store) {
+  S.store = store;
+  store.onSession((s) => { S.session = s || {}; schedule(); });
+  store.onQuestions((qs) => { S.questions = qs.filter((q) => q && q.prompt && TYPE_LABEL[q.type]); schedule(); });
+  store.onResponses((rs) => {
+    S.responses = rs;
+    const me = rs.find((r) => r.id === (S.mode === "preview" ? "local" : S.uid));
+    if (me && me.answers) S.mine = Object.assign({}, me.answers, S.mine);
+    schedule();
+  });
+}
+function bootPreview(reason) {
+  if (S.mode !== "loading") return;
+  S.mode = "preview"; S.canEdit = true; S.uid = "local"; S.hereCount = 1;
+  $("banner").hidden = false;
+  $("banner-text").textContent = reason;
+  const store = localStore();
+  startData(store);
+  // Preview only: example questions so the screens have something to show.
+  starterQuestions().forEach((q) => store.saveQuestion(q));
+  render(true);
+}
+async function bootLive() {
+  if (!window.claude || typeof window.claude.use !== "function") return bootPreview("Preview mode. Open this page as a claude.ai artifact to run a live session.");
+  const fallback = setTimeout(() => bootPreview("Preview mode. Live data isn't available in this view, so answers stay on this device."), 11000);
+  const [db, user, room] = await Promise.all([claude.use("db"), claude.use("user"), claude.use("room")]);
+  if (!db) { clearTimeout(fallback); return bootPreview("Preview mode. Live data isn't available in this view, so answers stay on this device."); }
+  clearTimeout(fallback);
+  if (S.mode !== "loading") return;
+  S.mode = "live";
+  S.uid = user ? await user.id() : null;
+  S.canEdit = user ? await user.canEdit() : false;
+  startData(dbStore(db, S.uid));
+  if (room) {
+    S.room = room;
+    room.presence({ role: S.canEdit && currentView() !== "join" ? "presenter" : "audience" }).catch(() => {});
+    room.onPeers((ch) => { S.hereCount = ch.peers.filter((p) => p.kind === "viewer").length; schedule(); }, () => {});
+    room.on("reaction", (m) => { const k = m && m.data && m.data.k; if (typeof k === "string") floatReaction(k); }, () => {});
+  }
+  render(true);
+}
+$("view").append(h("div", { class: "wrap", style: "padding-block:64px" }, h("p", { class: "muted", text: "Connecting to the session…" })));
+bootLive();
+})();
+</script>
