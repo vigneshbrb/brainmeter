@@ -260,6 +260,7 @@ function h(tag, props, ...kids) {
   return el;
 }
 const $ = (id) => document.getElementById(id);
+const fill = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k != null && k !== false));
 const uidGen = () => "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const clampStr = (s, n) => String(s == null ? "" : s).slice(0, n);
 function safeStore(fn) { try { return fn(); } catch (e) { return null; } }
@@ -495,7 +496,7 @@ function renderPresent(rebuild) {
   const i = idxOf(q);
   // Top line
   const top = $("stage-top");
-  top.replaceChildren(
+  fill(top, 
     h("span", { class: "live" }, h("span", { class: "dot" + (q && !S.session.locked ? " pulse" : "") }), q ? (S.session.locked ? "Voting closed" : "Live") : "Not started"),
     q ? h("span", { class: "tabnum", text: "Question " + (i + 1) + " of " + S.questions.length }) : null,
     q ? h("span", { text: TYPE_LABEL[q.type] }) : null,
@@ -535,7 +536,7 @@ function renderPresent(rebuild) {
   // Controls
   const c = $("controls");
   const hasPrev = i > 0, hasNext = i < S.questions.length - 1;
-  c.replaceChildren(
+  fill(c, 
     h("button", { class: "btn secondary small", id: "btn-prev", disabled: !hasPrev, onclick: () => setActive(S.questions[i - 1]), html: ICON.prev + "<span>Previous</span>" }),
     h("button", { class: "btn small", id: "btn-next", disabled: !(hasNext || (!q && S.questions.length)), onclick: () => setActive(S.questions[q ? i + 1 : 0]), html: "<span>Next</span>" + ICON.next }),
     h("span", { class: "spacer" }),
