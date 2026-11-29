@@ -1,6 +1,6 @@
 # Brainmeter
 
-Live polls, word clouds, rating scales and audience reactions, hosted as a Claude Artifact. The presenter puts a question on the stage; everyone with the link answers from their phone; results move in real time.
+Live polls, word clouds, rating scales, Q&A with upvotes and audience reactions, hosted as a Claude Artifact. The presenter puts a question on the stage; everyone with the link answers from their phone; results move in real time.
 
 ## Use it
 

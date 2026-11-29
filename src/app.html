@@ -132,6 +132,23 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .chip-q[aria-current="true"] .eyebrow { color: var(--bm-on-accent); opacity: 0.8; }
 .chip-q .q { font-weight: 600; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
 
+/* Q&A on stage */
+.qa-stage { display: flex; flex-direction: column; }
+.qa-row { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 24px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--bm-stage-bar); }
+.qa-stage > .qa-row:last-of-type { border-bottom: 0; }
+.qa-votes { text-align: center; }
+.qa-votes b { display: block; font-family: var(--bm-font-display); font-weight: var(--bm-display-weight); letter-spacing: var(--bm-display-tracking); font-size: clamp(28px, 3.4vw, 44px); line-height: 1; }
+.qa-votes span { font-size: 12px; color: var(--bm-on-stage-muted); }
+.qa-row.lead .qa-votes b { color: var(--bm-stage-bar-lead); }
+.qa-text { font-size: clamp(20px, 2.3vw, 30px); line-height: 1.25; overflow-wrap: anywhere; }
+.qa-row.lead .qa-text { font-weight: 600; }
+.qa-mod { display: flex; gap: 6px; opacity: 0; transition: opacity 150ms; }
+.qa-row:hover .qa-mod, .qa-row:focus-within .qa-mod { opacity: 1; }
+@media (hover: none) { .qa-mod { opacity: 1; } }
+.qa-mod-btn { border: 0; background: var(--bm-stage-track); color: var(--bm-on-stage); border-radius: var(--bm-radius-pill); font-size: 12px; padding: 6px 12px; white-space: nowrap; }
+.qa-more { color: var(--bm-on-stage-muted); font-size: 14px; margin: 12px 0 0; }
+@media (max-width: 640px) { .qa-row { grid-template-columns: 56px minmax(0, 1fr); gap: 8px 16px; } .qa-mod { grid-column: 2; opacity: 1; } }
+
 /* ===== Questions editor ===== */
 .grid-2 { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px; align-items: start; }
 @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -182,6 +199,18 @@ textarea.input { min-height: 132px; resize: vertical; line-height: 1.5; }
 .mini .cloud .word { color: var(--bm-ink-muted); }
 .mini .cloud .word.t1 { color: var(--bm-accent); }
 .mini .cloud .word.t2 { color: var(--bm-ink); }
+/* Q&A on phones */
+.qa-aud { display: flex; flex-direction: column; gap: 10px; }
+.qa-card { display: flex; gap: 14px; align-items: center; background: var(--bm-surface); border-radius: var(--bm-radius-lg); padding: 14px 14px 14px 22px; }
+.qa-card-main { flex: 1; min-width: 0; }
+.qa-card-text { overflow-wrap: anywhere; }
+.qa-card-meta { font-size: 13px; color: var(--bm-ink-muted); margin-top: 4px; }
+.qa-card.answered .qa-card-text { color: var(--bm-ink-muted); }
+.upvote { flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 52px; min-height: 52px; border: 0; border-radius: var(--bm-radius-sm); background: var(--bm-surface-raised); color: var(--bm-ink); font-weight: 600; font-size: 15px; }
+.upvote svg { width: 16px; height: 16px; }
+.upvote[aria-pressed="true"] { background: var(--bm-accent); color: var(--bm-on-accent); }
+.upvote:disabled { cursor: default; }
+.upvote:disabled:not([aria-pressed="true"]) { background: transparent; color: var(--bm-ink-muted); }
 .react-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--bm-nav-bg); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-top: 1px solid var(--bm-hairline); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .react-bar .wrap { display: flex; justify-content: center; gap: 12px; padding-block: 12px; }
 .react { border: 0; border-radius: var(--bm-radius-pill); background: var(--bm-surface); padding: 10px 18px; display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--bm-ink); }
@@ -236,9 +265,10 @@ const ICON = {
   expand: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>',
   love: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>',
   agree: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-width="2"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>',
+  qa: '<svg viewBox="0 0 18 18" fill="currentColor"><path d="M3 2.5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8.5L5 16v-2.5H3a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z"/></svg>',
   wow: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 8.7l7.1-.6z"/></svg>'
 };
-const TYPE_LABEL = { poll: "Poll", words: "Word cloud", scale: "Scale" };
+const TYPE_LABEL = { poll: "Poll", words: "Word cloud", scale: "Scale", qa: "Q&A" };
 const REACTIONS = [["love", "Love"], ["agree", "Agree"], ["wow", "Wow"]];
 
 /* ---------- DOM helper: text always via textContent ---------- */
@@ -273,7 +303,10 @@ const S = {
   session: {},
   questions: [],
   responses: [],            // [{id, answers:{qid:{v, round}}}]
-  mine: {},                 // my answers
+  mine: {},                 // my answers {qid: {v, round, at}}
+  myAsks: {},               // my Q&A questions {entryId: {qid, round, text, at}}
+  myVotes: {},              // my Q&A upvotes {"<userId>:<entryId>": 1}
+  mineLoaded: false,
   hereCount: 0,
   view: null,
   store: null,
@@ -290,7 +323,7 @@ function dbStore(db, uid) {
     setSession: (patch) => db.doc("meta/session").set(Object.assign({}, S.session, patch)),
     saveQuestion: (q) => { const body = Object.assign({}, q); delete body.id; return db.doc("questions/" + q.id).set(body); },
     deleteQuestion: (id) => db.doc("questions/" + id).delete(),
-    saveMine: (answers) => uid ? db.doc("responses/" + uid).set({ answers, at: Date.now() }) : Promise.reject({ code: "no_user" })
+    saveMine: (doc) => uid ? db.doc("responses/" + uid).set(Object.assign({}, doc, { at: Date.now() })) : Promise.reject({ code: "no_user" })
   };
 }
 function localStore() {
@@ -308,7 +341,7 @@ function localStore() {
     setSession: async (p) => { Object.assign(L.session, p); fire(); },
     saveQuestion: async (q) => { const i = L.questions.findIndex((x) => x.id === q.id); if (i >= 0) L.questions[i] = q; else L.questions.push(q); fire(); },
     deleteQuestion: async (id) => { L.questions = L.questions.filter((q) => q.id !== id); fire(); },
-    saveMine: async (answers) => { L.responses.local = { answers, at: Date.now() }; fire(); }
+    saveMine: async (doc) => { L.responses.local = Object.assign({}, doc, { at: Date.now() }); fire(); }
   };
 }
 
@@ -317,7 +350,8 @@ function starterQuestions() {
   return [
     { type: "words", prompt: "In one word, how are you feeling today?", options: [], scale: null },
     { type: "poll", prompt: "Which topic should we go deeper on?", options: ["Product roadmap", "Customer stories", "Team rituals", "Open Q&A"], scale: null },
-    { type: "scale", prompt: "How confident are you about next quarter?", options: [], scale: { max: 5, minLabel: "Not at all", maxLabel: "Very" } }
+    { type: "scale", prompt: "How confident are you about next quarter?", options: [], scale: { max: 5, minLabel: "Not at all", maxLabel: "Very" } },
+    { type: "qa", prompt: "What would you like to ask the team?", options: [], scale: null }
   ].map((q, i) => Object.assign({ id: uidGen() + i, order: i + 1, round: 1 }, q));
 }
 
@@ -329,6 +363,40 @@ function answersFor(q) {
     if (a && a.round === (q.round || 1) && a.v != null) out.push(a.v);
   }
   return out;
+}
+const myDoc = () => ({ answers: S.mine, asks: S.myAsks, votes: S.myVotes });
+/* Q&A: entries come from every viewer's response doc; my own row uses local state for instant feedback. */
+function qaEntries(q) {
+  const round = q.round || 1;
+  const mod = q.mod || {}, answered = mod.answered || {}, hidden = mod.hidden || {};
+  const rows = S.responses.filter((r) => r.id !== S.uid);
+  if (S.uid) rows.push({ id: S.uid, asks: S.myAsks, votes: S.myVotes });
+  const votes = new Map();
+  for (const r of rows) for (const k of Object.keys(r.votes || {})) votes.set(k, (votes.get(k) || 0) + 1);
+  const out = [];
+  for (const r of rows) {
+    for (const [eid, a] of Object.entries(r.asks || {})) {
+      if (!a || a.qid !== q.id || a.round !== round || typeof a.text !== "string") continue;
+      const key = r.id + ":" + eid;
+      if (hidden[key]) continue;
+      out.push({ key, text: clampStr(a.text, 200), votes: votes.get(key) || 0, at: +a.at || 0, mine: r.id === S.uid, answered: !!answered[key] });
+    }
+  }
+  return out.sort((a, b) => (a.answered - b.answered) || (b.votes - a.votes) || (a.at - b.at));
+}
+const countFor = (q) => (q.type === "qa" ? qaEntries(q).length : answersFor(q).length);
+const nounFor = (q, n) => (q && q.type === "qa" ? (n === 1 ? " question" : " questions") : (n === 1 ? " response" : " responses"));
+function modQA(q, key, field) {
+  const mod = { answered: Object.assign({}, q.mod && q.mod.answered), hidden: Object.assign({}, q.mod && q.mod.hidden) };
+  mod[field][key] = 1;
+  S.store.saveQuestion(Object.assign({}, q, { mod })).catch(fail("Moderation"));
+}
+function toggleVote(key) {
+  const v = Object.assign({}, S.myVotes);
+  if (v[key]) delete v[key]; else v[key] = 1;
+  S.myVotes = v;
+  S.store.saveMine(myDoc()).catch(fail("Your vote"));
+  schedule();
 }
 function aggregate(q) {
   const vals = answersFor(q);
@@ -392,7 +460,32 @@ function vizScale(q, ag) {
       h("small", { text: i + 1 })))),
     h("div", { class: "scale-ends" }, h("span", { text: (q.scale && q.scale.minLabel) || "" }), h("span", { text: (q.scale && q.scale.maxLabel) || "" })));
 }
+function vizQA(q, big) {
+  const list = qaEntries(q);
+  if (!list.length) return { node: null, n: 0 };
+  const open = list.filter((e) => !e.answered), done = list.length - open.length;
+  if (big) {
+    const top = open.slice(0, 6);
+    const more = [open.length > 6 ? (open.length - 6) + " more waiting" : null, done ? done + " answered" : null].filter(Boolean).join(" · ");
+    return { n: list.length, node: h("div", { class: "qa-stage" },
+      top.map((e, i) => h("div", { class: "qa-row" + (i === 0 && e.votes > 0 ? " lead" : "") },
+        h("div", { class: "qa-votes" }, h("b", { class: "tabnum", text: e.votes }), h("span", { text: e.votes === 1 ? "vote" : "votes" })),
+        h("div", { class: "qa-text", text: e.text }),
+        h("div", { class: "qa-mod" },
+          h("button", { class: "qa-mod-btn", onclick: () => modQA(q, e.key, "answered"), text: "Mark answered" }),
+          h("button", { class: "qa-mod-btn", onclick: () => modQA(q, e.key, "hidden"), text: "Hide" })))),
+      !open.length ? h("p", { class: "waiting", text: "Every question has been answered." }) : null,
+      more ? h("p", { class: "qa-more tabnum", text: more }) : null) };
+  }
+  return { n: list.length, node: h("div", { class: "qa-aud" }, list.map((e) => h("div", { class: "qa-card" + (e.answered ? " answered" : "") },
+    h("div", { class: "qa-card-main" },
+      h("div", { class: "qa-card-text", text: e.text }),
+      (e.mine || e.answered) ? h("div", { class: "qa-card-meta", text: [e.mine ? "You asked" : null, e.answered ? "Answered" : null].filter(Boolean).join(" · ") }) : null),
+    h("button", { class: "upvote", "aria-pressed": String(!!S.myVotes[e.key]), "aria-label": (S.myVotes[e.key] ? "Remove upvote, " : "Upvote, ") + e.votes, title: e.mine ? "You can't upvote your own question" : null, disabled: e.mine || e.answered || !!S.session.locked || !S.uid, onclick: () => toggleVote(e.key) },
+      h("span", { html: ICON.up, style: "display:inline-flex" }), h("span", { class: "tabnum", text: e.votes }))))) };
+}
 function viz(q, big) {
+  if (q.type === "qa") return vizQA(q, big);
   const ag = aggregate(q);
   let node = null;
   if (q.type === "poll") node = vizPoll(q, ag);
@@ -482,7 +575,7 @@ function renderPresent(rebuild) {
         h("div", { class: "stage-foot" },
           h("div", { class: "join" }, qrBox, h("div", { class: "join-text" }, h("strong", { text: "Join on your phone" }), h("span", { id: "join-url" }))),
           h("div", { class: "counters" },
-            h("div", { class: "counter" }, h("b", { class: "tabnum", id: "c-resp", text: "0" }), h("span", { text: "Responses" })),
+            h("div", { class: "counter" }, h("b", { class: "tabnum", id: "c-resp", text: "0" }), h("span", { id: "c-resp-label", text: "Responses" })),
             h("div", { class: "counter" }, h("b", { class: "tabnum", id: "c-here", text: "0" }), h("span", { text: "In the room" }))))),
       layer);
     const controls = h("div", { class: "controls" }, h("div", { class: "wrap", id: "controls" }));
@@ -511,12 +604,13 @@ function renderPresent(rebuild) {
   } else {
     const r = viz(q, true);
     n = r.n;
-    if (S.session.hidden) presentEls.vizBox.replaceChildren(h("p", { class: "waiting", text: "Results are hidden. " + n + (n === 1 ? " response" : " responses") + " so far." }));
-    else if (!n) presentEls.vizBox.replaceChildren(h("p", { class: "waiting", text: "Waiting for the first response." }));
+    if (S.session.hidden) presentEls.vizBox.replaceChildren(h("p", { class: "waiting", text: "Results are hidden. " + n + nounFor(q, n) + " so far." }));
+    else if (!n) presentEls.vizBox.replaceChildren(h("p", { class: "waiting", text: q.type === "qa" ? "Waiting for the first question from the room." : "Waiting for the first response." }));
     else { if (presentEls.lastKey !== key) presentEls.vizBox.replaceChildren(); patchViz(presentEls.vizBox, r.node); }
   }
   presentEls.lastKey = key;
   $("c-resp").textContent = n;
+  $("c-resp-label").textContent = q && q.type === "qa" ? "Questions" : "Responses";
   $("c-here").textContent = Math.max(0, S.hereCount - 1);
   // Join line + QR
   const url = S.session.joinUrl || "";
@@ -563,7 +657,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft" && i > 0) setActive(S.questions[i - 1]);
 });
 
-/* ===== Questions editor ===== */
+/* ===== Questions editor view ===== */
 let draft = null;           // question being composed
 let confirmDel = null;
 function blankDraft(type) { return { id: null, type: type || "poll", prompt: "", optionsText: "", scaleMax: 5, minLabel: "Not at all", maxLabel: "Very" }; }
@@ -593,12 +687,12 @@ function renderEdit(rebuild) {
   }
   list.replaceChildren(...S.questions.map((q, i) => {
     const live = q.id === S.session.activeId;
-    const n = answersFor(q).length;
+    const n = countFor(q);
     return h("div", { class: "qitem" },
       h("div", { class: "qtype", html: ICON[q.type] }),
       h("div", { style: "min-width:0" },
         h("div", { class: "q" }, q.prompt, live ? h("span", { class: "live-tag", text: "Live" }) : null),
-        h("div", { class: "meta tabnum", text: TYPE_LABEL[q.type] + " · " + n + (n === 1 ? " response" : " responses") })),
+        h("div", { class: "meta tabnum", text: TYPE_LABEL[q.type] + " · " + n + nounFor(q, n) })),
       confirmDel === q.id
         ? h("div", { class: "confirm" },
             h("button", { class: "btn danger small", onclick: () => { confirmDel = null; S.store.deleteQuestion(q.id).then(() => live && S.store.setSession({ activeId: null })).catch(fail("Deleting")); }, text: "Delete" }),
@@ -632,7 +726,9 @@ function renderComposer() {
           h("div", { class: "row", style: "align-items:stretch" },
             h("label", { class: "field", style: "flex:1;min-width:140px" }, "Low end label", h("input", { class: "input", id: "f-min", maxlength: 40, oninput: (e) => (d.minLabel = e.target.value) })),
             h("label", { class: "field", style: "flex:1;min-width:140px" }, "High end label", h("input", { class: "input", id: "f-maxl", maxlength: 40, oninput: (e) => (d.maxLabel = e.target.value) }))))
-      : h("p", { class: "muted", style: "margin:0;font-size:14px", text: "Each person can send up to three words. Repeated words grow larger." });
+      : d.type === "qa"
+        ? h("p", { class: "muted", style: "margin:0;font-size:14px", text: "People post questions anonymously and upvote each other's. The most-voted rise to the top of the stage, where you can mark them answered or hide them." })
+        : h("p", { class: "muted", style: "margin:0;font-size:14px", text: "Each person can send up to three words. Repeated words grow larger." });
   const form = h("form", { class: "stack", onsubmit: (e) => { e.preventDefault(); saveDraft(); } },
     h("div", { class: "row" }, h("strong", { style: "font-size:20px", text: d.id ? "Edit question" : "New question" }), h("span", { class: "spacer" }), seg),
     h("label", { class: "field" }, "Question", h("input", { class: "input", id: "f-prompt", maxlength: 160, required: true, placeholder: "What should we ask?", oninput: (e) => (d.prompt = e.target.value) })),
@@ -662,6 +758,7 @@ function saveDraft() {
     // Changing a poll's options or a scale's range starts a fresh round so old answers can't misalign.
     round: prev ? ((prev.type !== d.type || JSON.stringify(prev.options) !== JSON.stringify(options) || (prev.scale && prev.scale.max) !== d.scaleMax) ? (prev.round || 1) + 1 : (prev.round || 1)) : 1
   };
+  if (prev && prev.mod && q.type === "qa" && q.round === (prev.round || 1)) q.mod = prev.mod;
   S.store.saveQuestion(q).then(() => { toast(d.id ? "Saved" : "Question added"); draft = blankDraft(d.type); renderComposer(); }).catch(fail("The question"));
 }
 function renderSettings() {
@@ -699,7 +796,7 @@ function renderJoin(rebuild) {
         h("span", { class: "eyebrow", text: TYPE_LABEL[q.type] + (S.session.locked ? " · Voting closed" : " · Live") }),
         h("h1", { class: "display", text: q.prompt })));
       if (!S.uid && S.mode === "live") content.append(h("p", { class: "muted", text: "Sign in to claude.ai to answer. You can still watch the results." }));
-      else if (S.session.locked && !mine) content.append(h("div", { class: "done" }, h("strong", { text: "Voting is closed." }), h("span", { class: "muted", text: "Watch the screen for results." })));
+      else if (S.session.locked && !mine) content.append(h("div", { class: "done" }, h("strong", { text: q.type === "qa" ? "Questions are closed." : "Voting is closed." }), h("span", { class: "muted", text: "Watch the screen for results." })));
       else if (mine && !editing) content.append(h("div", { class: "done" },
         h("strong", { text: q.type === "words" ? "Words sent." : "Vote recorded." }),
         h("span", { class: "muted", text: summary(q, mine.v) }),
@@ -712,13 +809,13 @@ function renderJoin(rebuild) {
   // Live mini results
   const miniBox = $("mini");
   if (miniBox && q) {
-    const showIt = S.session.showResults !== false && !S.session.hidden && (mine || S.session.locked || S.canEdit);
+    const showIt = q.type === "qa" ? !S.session.hidden : S.session.showResults !== false && !S.session.hidden && (mine || S.session.locked || S.canEdit);
     if (!showIt) miniBox.replaceChildren();
     else {
       const r = viz(q, false);
-      if (!r.n) miniBox.replaceChildren(h("p", { class: "muted", text: "Results appear as people answer." }));
+      if (!r.n) { miniBox.replaceChildren(h("p", { class: "muted", text: q.type === "qa" ? "No questions yet. Be the first to ask." : "Results appear as people answer." })); delete miniBox.dataset.k; }
       else {
-        const head = h("div", { class: "row" }, h("span", { class: "eyebrow", text: "Live results" }), h("span", { class: "spacer" }), h("span", { class: "muted tabnum", style: "font-size:13px", text: r.n + (r.n === 1 ? " response" : " responses") }));
+        const head = h("div", { class: "row" }, h("span", { class: "eyebrow", text: q.type === "qa" ? "Questions from the room" : "Live results" }), h("span", { class: "spacer" }), h("span", { class: "muted tabnum", style: "font-size:13px", text: r.n + nounFor(q, r.n) }));
         if (!miniBox.firstElementChild || miniBox.dataset.k !== q.id) { miniBox.replaceChildren(head, h("div", {})); miniBox.dataset.k = q.id; }
         else miniBox.firstElementChild.replaceWith(head);
         patchViz(miniBox.lastElementChild, r.node);
@@ -735,13 +832,32 @@ function summary(q, v) {
   if (q.type === "words") return "You sent " + (Array.isArray(v) ? v.join(", ") : "") + ".";
   return "You rated it " + v + " out of " + ((q.scale && q.scale.max) || 5) + ".";
 }
+let qaDraft = "";
 function answerForm(q) {
   const submit = (v) => {
-    const answers = Object.assign({}, S.mine, { [q.id]: { v, round: q.round || 1, at: Date.now() } });
-    S.mine = answers; editing = false;
-    S.store.saveMine(answers).catch(fail("Your answer"));
+    S.mine = Object.assign({}, S.mine, { [q.id]: { v, round: q.round || 1, at: Date.now() } });
+    editing = false;
+    S.store.saveMine(myDoc()).catch(fail("Your answer"));
     render(false);
   };
+  if (q.type === "qa") {
+    const round = q.round || 1;
+    const asked = Object.values(S.myAsks).filter((a) => a && a.qid === q.id && a.round === round).length;
+    return h("form", { class: "stack", onsubmit: (e) => {
+        e.preventDefault();
+        const text = clampStr(qaDraft.trim(), 200);
+        if (!text) return toast("Write your question first.");
+        if (asked >= 5) return toast("You can post up to five questions here.");
+        S.myAsks = Object.assign({}, S.myAsks, { [uidGen()]: { qid: q.id, round, text, at: Date.now() } });
+        qaDraft = "";
+        S.store.saveMine(myDoc()).then(() => toast("Question posted")).catch(fail("Your question"));
+        render(true);
+      } },
+      h("textarea", { class: "input", id: "qa-text", rows: 3, maxlength: 200, placeholder: "Type your question", style: "min-height:96px", oninput: (e) => (qaDraft = e.target.value), text: qaDraft }),
+      h("div", { class: "row" },
+        h("button", { class: "btn", type: "submit", id: "btn-ask", text: "Post question" }),
+        h("span", { class: "muted", style: "font-size:13px", text: "Anonymous. Up to five questions." })));
+  }
   if (q.type === "poll") {
     const btn = h("button", { class: "btn", id: "btn-vote", disabled: pick == null, onclick: () => pick != null && submit(pick), text: "Vote" });
     return h("div", { class: "stack" },
@@ -785,7 +901,12 @@ function startData(store) {
   store.onResponses((rs) => {
     S.responses = rs;
     const me = rs.find((r) => r.id === (S.mode === "preview" ? "local" : S.uid));
-    if (me && me.answers) S.mine = Object.assign({}, me.answers, S.mine);
+    if (me && !S.mineLoaded) {
+      S.mine = Object.assign({}, me.answers, S.mine);
+      S.myAsks = Object.assign({}, me.asks, S.myAsks);
+      S.myVotes = Object.assign({}, me.votes, S.myVotes);
+      S.mineLoaded = true;
+    }
     schedule();
   });
 }
