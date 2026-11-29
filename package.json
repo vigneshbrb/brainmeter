@@ -1,0 +1,13 @@
+{
+  "name": "brainmeter",
+  "private": true,
+  "type": "module",
+  "description": "Live polls, word clouds, rating scales and reactions, published as a Claude Artifact.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "themes": "node scripts/build.mjs --list",
+    "preview": "node scripts/preview.mjs",
+    "status": "node scripts/onboard.mjs"
+  }
+}

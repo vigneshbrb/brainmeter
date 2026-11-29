@@ -14,7 +14,13 @@ Live audience engagement app (polls, word clouds, rating scales, live reactions)
 | `docs/data-model.md` | Artifact `db` collections, access rules, `room` topics. |
 | `docs/theming.md` | How to map any design system onto the contract. |
 | `.claude/skills/publish-brainmeter/SKILL.md` | Step-by-step build + publish workflow (`/publish-brainmeter`). |
+| `.claude/hooks/session-start.sh` | Session-start status (via `scripts/onboard.mjs`): theme, build, artifact link. |
+| `scripts/preview.mjs` | Local Preview-mode server for `dist/` (`npm run preview`). |
 | `dist/` | Build output (git-ignored). |
+
+## First contact
+
+This repo's purpose is to become the user's own Claude Artifact. When a user opens it and says "run", "start", "set up", "try", "deploy", "host" or is unsure what to do, run `/publish-brainmeter`. With no clear task, offer that in one line. "Run locally" without publishing = build, then `npm run preview`.
 
 ## Hard rules
 
@@ -37,6 +43,9 @@ node scripts/build.mjs --list
 ```
 ```bash
 node scripts/build.mjs --theme apple
+```
+```bash
+npm run preview
 ```
 
 ## Roles

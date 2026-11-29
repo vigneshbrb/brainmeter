@@ -8,15 +8,48 @@ Live polls, word clouds, rating scales and audience reactions, hosted as a Claud
 - Audience: open the artifact link. Answer, see live results, send reactions.
 - Share the artifact with your audience from its Share menu first. Artifacts start private.
 
-## Build your own copy
+## Quick start (clone → your own artifact)
 
-Open this repo in Claude Code and say "publish Brainmeter" (or run `/publish-brainmeter`). Claude asks which design system to apply, maps it to the theme contract, builds `dist/brainmeter.html`, publishes it and seeds the session.
-
-Manual build:
+Needs: [Claude Code](https://code.claude.com) signed in with a claude.ai account (publishing uses its Artifact tool), Node 18+. No `npm install`; there are no dependencies.
 
 ```bash
-node scripts/build.mjs --theme apple
+git clone https://github.com/vigneshbrb/brainmeter.git
 ```
+```bash
+cd brainmeter
+```
+```bash
+claude
+```
+
+Then say **"publish Brainmeter"** (or run `/publish-brainmeter`). Claude:
+
+1. Asks which design system to apply (shipped theme, a claude.ai Design System artifact, a tokens file, or Apple Style).
+2. Writes the theme if new, builds `dist/brainmeter.html`, checks it.
+3. Publishes a new private artifact in your account and saves its link to `brainmeter.config.json`.
+4. Seeds the session row so the presenter view works.
+
+Share the artifact from its Share menu before the session. Also works from Claude Code on the web or the desktop app: open the repo there and ask the same thing.
+
+A session-start hook (`.claude/hooks/session-start.sh`) gives Claude the repo status on open, so a plain "run this" or "set it up" lands on the same flow.
+
+## Without Claude (local only)
+
+```bash
+npm run build -- --theme apple
+```
+```bash
+npm run preview
+```
+
+Opens on http://localhost:4173 in **Preview mode**: in-memory data, single device. Live multi-device sessions need the published artifact.
+
+| Script | Does |
+|---|---|
+| `npm run themes` | List themes |
+| `npm run build -- --theme <name>` | Build `dist/brainmeter.html` |
+| `npm run preview` | Serve the build locally |
+| `npm run status` | Show theme, build and artifact status |
 
 ## Themes
 
