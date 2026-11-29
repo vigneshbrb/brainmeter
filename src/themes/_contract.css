@@ -1,0 +1,56 @@
+/* Brainmeter theme contract — every theme in src/themes/<name>.css defines ALL of these
+ * in a bare `:root { }` block (light values), then redefines the colour tokens for dark under
+ *   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { … color-scheme: dark } }
+ *   :root[data-theme="dark"] { … color-scheme: dark }
+ * scripts/build.mjs fails the build when a token below is missing from the bare :root block.
+ * Copy this file to src/themes/<name>.css to start a new theme. Header tags the build reads:
+ *   @theme <name>            name shown in logs
+ *   @font-link <url>         optional Google Fonts stylesheet URL (the only allowed font host)
+ *   single-theme             write this word in the header to skip the dark-mode warning
+ */
+:root {
+  /* Surfaces */
+  --bm-bg: ;              /* page ground */
+  --bm-surface: ;         /* alternate bands, option buttons, chips */
+  --bm-surface-raised: ;  /* cards on surface */
+  --bm-hairline: ;        /* 1px dividers, input borders */
+  --bm-nav-bg: ;          /* frosted / translucent nav and reaction bar */
+  /* Text */
+  --bm-ink: ;             /* primary text, 4.5:1 on bg and surface */
+  --bm-ink-muted: ;       /* captions, secondary text, 4.5:1 on bg */
+  --bm-link: ;            /* text links */
+  /* Accent */
+  --bm-accent: ;          /* primary buttons, selected states, focus ring */
+  --bm-on-accent: ;       /* text on accent */
+  --bm-accent-soft: ;     /* tinted selected background */
+  /* Semantic */
+  --bm-danger: ;          /* destructive actions */
+  --bm-live: ;            /* "live" dot */
+  /* Charts on light grounds (audience phones) */
+  --bm-bar: ;             /* non-leading bars */
+  --bm-bar-lead: ;        /* leading bar */
+  /* Stage: the presenter screen projected to the room */
+  --bm-stage: ;           /* stage background */
+  --bm-on-stage: ;        /* headline + text on stage */
+  --bm-on-stage-muted: ;  /* secondary text on stage */
+  --bm-stage-bar: ;       /* non-leading bars + divider on stage */
+  --bm-stage-bar-lead: ;  /* leading bar, top word, reactions on stage */
+  --bm-stage-track: ;     /* empty bar track on stage */
+  /* Highlight gradient (big average numeral on stage) */
+  --bm-highlight-a: ;
+  --bm-highlight-b: ;
+  /* QR tile */
+  --bm-qr-dark: ;
+  --bm-qr-light: ;
+  /* Type */
+  --bm-font: ;            /* body font stack with real fallbacks */
+  --bm-font-display: ;    /* headline font stack */
+  --bm-display-weight: ;  /* e.g. 700 */
+  --bm-display-tracking: ;/* e.g. -0.03em */
+  /* Shape */
+  --bm-radius-sm: ;       /* icon tiles, inputs, scale buttons */
+  --bm-radius-lg: ;       /* cards, option buttons */
+  --bm-radius-pill: ;     /* buttons, chips */
+  --bm-shadow: ;          /* card shadow, or none */
+  --bm-card-border: ;     /* card border width, 0px for none */
+}
