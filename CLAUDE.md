@@ -20,6 +20,7 @@ Live audience engagement app (polls, word clouds, rating scales, live reactions)
 
 ## First contact
 
+The project runs only through Claude Desktop or the Claude Code CLI; don't offer hosting or manual paths outside Claude.
 This repo's purpose is to become the user's own Claude Artifact. When a user opens it and says "run", "start", "set up", "try", "deploy", "host" or is unsure what to do, run `/publish-brainmeter`. With no clear task, offer that in one line. "Run locally" without publishing = build, then `npm run preview`.
 
 ## Hard rules

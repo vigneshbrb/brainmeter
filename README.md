@@ -10,7 +10,7 @@ Live polls, word clouds, rating scales and audience reactions, hosted as a Claud
 
 ## Quick start (clone → your own artifact)
 
-Needs: [Claude Code](https://code.claude.com) signed in with a claude.ai account (publishing uses its Artifact tool), Node 18+. No `npm install`; there are no dependencies.
+Runs only through **Claude Desktop** or the **Claude Code CLI**. Needs: Claude signed in with a claude.ai account (publishing uses its Artifact tool), Node 18+. No `npm install`; there are no dependencies.
 
 ```bash
 git clone https://github.com/vigneshbrb/brainmeter.git
@@ -29,20 +29,17 @@ Then say **"publish Brainmeter"** (or run `/publish-brainmeter`). Claude:
 3. Publishes a new private artifact in your account and saves its link to `brainmeter.config.json`.
 4. Seeds the session row so the presenter view works.
 
-Share the artifact from its Share menu before the session. Also works from Claude Code on the web or the desktop app: open the repo there and ask the same thing.
+Share the artifact from its Share menu before the session.
+
+Claude Desktop: open the cloned folder in the Code tab, then ask the same thing.
 
 A session-start hook (`.claude/hooks/session-start.sh`) gives Claude the repo status on open, so a plain "run this" or "set it up" lands on the same flow.
 
-## Without Claude (local only)
+## Local preview
 
-```bash
-npm run build -- --theme apple
-```
-```bash
-npm run preview
-```
+Ask Claude to "preview locally". It builds and runs `npm run preview`, served on http://localhost:4173 in **Preview mode**: in-memory data, single device. Live multi-device sessions need the published artifact.
 
-Opens on http://localhost:4173 in **Preview mode**: in-memory data, single device. Live multi-device sessions need the published artifact.
+Scripts Claude uses:
 
 | Script | Does |
 |---|---|
