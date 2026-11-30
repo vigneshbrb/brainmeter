@@ -40,7 +40,7 @@ Fix every reported missing token. Then set `theme` and `designSystem` in `brainm
 - Before the first publish of a page, look at it once (preview or one screenshot).
 - First publish: `file_path` = absolute path of `dist/brainmeter.html`, `icon: "chart"`, the `capabilities` from CLAUDE.md rule 5, a one-sentence `description`.
 - Redeploy: same `file_path`, omit `capabilities` and `icon`.
-- Exception: an artifact published before the quiz leaderboard (declared `"user":{}`) needs the full rule-5 `capabilities` passed once on its next redeploy, so the presenter can see real names in the Winners panel.
+- Exception: if the stored declaration differs from CLAUDE.md rule 5 (the `Artifact` read shows it, e.g. older `"user":{}` or no `downloads`), pass the full rule-5 `capabilities` once on the next redeploy.
 - Write the new URL to `brainmeter.config.json` → `artifactUrl`.
 
 ## 5. Seed (new artifact only)
