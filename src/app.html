@@ -149,6 +149,53 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .qa-more { color: var(--bm-on-stage-muted); font-size: 14px; margin: 12px 0 0; }
 @media (max-width: 640px) { .qa-row { grid-template-columns: 56px minmax(0, 1fr); gap: 8px 16px; } .qa-mod { grid-column: 2; opacity: 1; } }
 
+/* Quiz on stage */
+.quiz-live { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px 48px; align-items: center; }
+.quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.quiz-opt { display: flex; gap: 14px; align-items: center; background: var(--bm-stage-track); border-radius: var(--bm-radius-lg); padding: 16px 20px; font-size: clamp(16px, 1.8vw, 22px); overflow-wrap: anywhere; min-width: 0; }
+.quiz-letter { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 600; background: var(--bm-stage-bar); color: var(--bm-on-stage); }
+.timer-track { grid-column: 1 / -1; height: 8px; border-radius: var(--bm-radius-pill); background: var(--bm-stage-track); overflow: hidden; }
+.timer-fill { height: 100%; width: 100%; border-radius: inherit; background: var(--bm-stage-bar-lead); transition: width 300ms linear; }
+.bar-label .tick { display: inline-flex; width: 0.9em; height: 0.9em; margin-left: 8px; vertical-align: -0.1em; color: var(--bm-stage-bar-lead); }
+.bar-label .tick svg { width: 100%; height: 100%; }
+@media (max-width: 640px) { .quiz-live { grid-template-columns: 1fr; } }
+
+/* Leaderboard */
+.board { display: flex; flex-direction: column; gap: 14px; }
+.lb-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; }
+.lb-rank { font-family: var(--bm-font-display); font-weight: var(--bm-display-weight); font-size: clamp(20px, 2.4vw, 32px); color: var(--bm-on-stage-muted); text-align: center; }
+.lb-name { font-size: clamp(18px, 2vw, 26px); min-width: 0; overflow-wrap: anywhere; }
+.lb-pts { font-size: clamp(18px, 2vw, 26px); font-weight: 600; text-align: right; }
+.lb-row .bar-track { grid-column: 2 / -1; height: 10px; }
+.lb-row.lead .lb-rank, .lb-row.lead .lb-pts { color: var(--bm-stage-bar-lead); }
+.lb-row.lead .bar-fill { background: var(--bm-stage-bar-lead); }
+.mini .lb-rank { font-size: 17px; color: var(--bm-ink-muted); }
+.mini .lb-name, .mini .lb-pts { font-size: 15px; }
+.mini .lb-row { grid-template-columns: 36px minmax(0, 1fr) auto; }
+.mini .lb-row.lead .lb-rank, .mini .lb-row.lead .lb-pts { color: var(--bm-link); }
+.mini .lb-row.lead .bar-fill { background: var(--bm-bar-lead); }
+.mini .lb-row.me .lb-name { font-weight: 600; }
+.mini .col-bar { background: var(--bm-bar); }
+.mini .col.lead .col-bar { background: var(--bm-bar-lead); }
+.mini .col small, .mini .big-cap, .mini .scale-ends { color: var(--bm-ink-muted); }
+.mini .cols { height: 120px; }
+.mini .big-num { font-size: 64px; }
+
+/* Presentations (history) */
+.hist-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.hist-q { display: flex; flex-direction: column; gap: 12px; }
+.hist-q .q { font-weight: 600; overflow-wrap: anywhere; }
+.qa-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+.qa-list li { overflow-wrap: anywhere; }
+
+/* Winners (presenter only, under the stage) */
+.winners { width: 100%; border-collapse: collapse; font-size: 15px; }
+.winners th { text-align: left; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--bm-ink-muted); font-weight: 600; padding: 0 12px 8px 0; }
+.winners td { padding: 10px 12px 10px 0; border-top: 1px solid var(--bm-hairline); overflow-wrap: anywhere; }
+.winners .num { text-align: right; font-variant-numeric: tabular-nums; }
+.winners td.num { font-weight: 600; }
+.winners .real { font-weight: 600; }
+
 /* ===== Questions editor ===== */
 .grid-2 { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px; align-items: start; }
 @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -211,6 +258,16 @@ textarea.input { min-height: 132px; resize: vertical; line-height: 1.5; }
 .upvote[aria-pressed="true"] { background: var(--bm-accent); color: var(--bm-on-accent); }
 .upvote:disabled { cursor: default; }
 .upvote:disabled:not([aria-pressed="true"]) { background: transparent; color: var(--bm-ink-muted); }
+/* Quiz on phones */
+.opt .letter { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 600; background: var(--bm-surface-raised); color: var(--bm-ink); }
+.opt:disabled { cursor: default; opacity: 0.5; }
+.quiz-timer { display: flex; flex-direction: column; gap: 8px; }
+.quiz-timer .row { font-size: 15px; color: var(--bm-ink-muted); }
+.quiz-timer b { font-size: 28px; color: var(--bm-ink); font-family: var(--bm-font-display); font-weight: var(--bm-display-weight); }
+.quiz-timer .timer-track { background: var(--bm-surface); }
+.quiz-timer .timer-fill { background: var(--bm-accent); }
+.done.ok { background: var(--bm-accent-soft); }
+.done .wrong { color: var(--bm-danger); }
 .react-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--bm-nav-bg); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-top: 1px solid var(--bm-hairline); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .react-bar .wrap { display: flex; justify-content: center; gap: 12px; padding-block: 12px; }
 .react { border: 0; border-radius: var(--bm-radius-pill); background: var(--bm-surface); padding: 10px 18px; display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--bm-ink); }
@@ -237,6 +294,7 @@ textarea.input { min-height: 132px; resize: vertical; line-height: 1.5; }
     <div class="tabs" id="tabs" role="tablist" hidden>
       <button class="tab" data-view="present" id="tab-present">Present</button>
       <button class="tab" data-view="edit" id="tab-edit">Questions</button>
+      <button class="tab" data-view="history" id="tab-history">Presentations</button>
       <button class="tab" data-view="join" id="tab-join">Audience view</button>
     </div>
     <span class="here tabnum" id="here" hidden>1 here</span>
@@ -268,7 +326,12 @@ const ICON = {
   qa: '<svg viewBox="0 0 18 18" fill="currentColor"><path d="M3 2.5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8.5L5 16v-2.5H3a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z"/></svg>',
   wow: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 8.7l7.1-.6z"/></svg>'
 };
-const TYPE_LABEL = { poll: "Poll", words: "Word cloud", scale: "Scale", qa: "Q&A" };
+ICON.quiz = '<svg viewBox="0 0 18 18" fill="currentColor"><circle cx="9" cy="9" r="8" opacity=".25"/><path d="M5 9.4l2.6 2.6L13 6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ICON.leaderboard = '<svg viewBox="0 0 18 18" fill="currentColor"><rect x="6.5" y="4" width="5" height="12" rx="1.2"/><rect x="1" y="8" width="5" height="8" rx="1.2" opacity=".6"/><rect x="12" y="10.5" width="5" height="5.5" rx="1.2" opacity=".4"/></svg>';
+ICON.tick = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+const TYPE_LABEL = { poll: "Poll", words: "Word cloud", scale: "Scale", qa: "Q&A", quiz: "Quiz", leaderboard: "Leaderboard" };
+const QUIZ_LIMITS = [10, 20, 30, 60];
+const LETTERS = "ABCDEFGH";
 const REACTIONS = [["love", "Love"], ["agree", "Agree"], ["wow", "Wow"]];
 
 /* ---------- DOM helper: text always via textContent ---------- */
@@ -306,6 +369,13 @@ const S = {
   mine: {},                 // my answers {qid: {v, round, at}}
   myAsks: {},               // my Q&A questions {entryId: {qid, round, text, at}}
   myVotes: {},              // my Q&A upvotes {"<userId>:<entryId>": 1}
+  myName: "",               // my leaderboard nickname (optional)
+  nickSkipped: false,       // I chose to play without a nickname
+  userApi: null,            // user capability (real names for the presenter's Winners panel)
+  realNames: {},            // id -> display name, resolved at render, never stored
+  allQuestions: [],         // questions of every presentation; S.questions = the live one's
+  presentations: [],        // [{id, name, date, createdAt}]
+  dl: null,                 // downloads capability (presenters: CSV export)
   mineLoaded: false,
   hereCount: 0,
   view: null,
@@ -319,6 +389,8 @@ function dbStore(db, uid) {
   return {
     onSession: (cb) => db.doc("meta/session").onSnapshot((s) => cb(s.exists ? s.data() : {}), err),
     onQuestions: (cb) => db.collection("questions").orderBy("order").onSnapshot((s) => cb(s.docs.map((d) => Object.assign({ id: d.id }, d.data()))), err),
+    onPresentations: (cb) => db.collection("presentations").limit(1000).onSnapshot((s) => cb(s.docs.map((d) => Object.assign({ id: d.id }, d.data()))), err),
+    savePresentation: (p) => { const body = Object.assign({}, p); delete body.id; return db.doc("presentations/" + p.id).set(body); },
     onResponses: (cb) => db.collection("responses").limit(1000).onSnapshot((s) => cb(s.docs.map((d) => Object.assign({ id: d.id }, d.data()))), err),
     setSession: (patch) => db.doc("meta/session").set(Object.assign({}, S.session, patch)),
     saveQuestion: (q) => { const body = Object.assign({}, q); delete body.id; return db.doc("questions/" + q.id).set(body); },
@@ -328,16 +400,18 @@ function dbStore(db, uid) {
 }
 function localStore() {
   /* Preview mode: everything lives in this tab. Used when opened outside a claude.ai viewer. */
-  const L = { session: {}, questions: [], responses: {} };
-  const subs = { s: [], q: [], r: [] };
+  const L = { session: {}, questions: [], responses: {}, presentations: {} };
+  const subs = { s: [], q: [], r: [], p: [] };
   const fire = () => {
+    subs.p.forEach((f) => f(Object.entries(L.presentations).map(([id, v]) => Object.assign({ id }, v))));
     subs.s.forEach((f) => f(Object.assign({}, L.session)));
     subs.q.forEach((f) => f(L.questions.slice().sort((a, b) => a.order - b.order)));
     subs.r.forEach((f) => f(Object.entries(L.responses).map(([id, v]) => Object.assign({ id }, v))));
   };
   const sub = (k) => (cb) => { subs[k].push(cb); setTimeout(fire, 0); return () => {}; };
   return {
-    onSession: sub("s"), onQuestions: sub("q"), onResponses: sub("r"),
+    onSession: sub("s"), onQuestions: sub("q"), onResponses: sub("r"), onPresentations: sub("p"),
+    savePresentation: async (x) => { const b = Object.assign({}, x); delete b.id; L.presentations[x.id] = b; fire(); },
     setSession: async (p) => { Object.assign(L.session, p); fire(); },
     saveQuestion: async (q) => { const i = L.questions.findIndex((x) => x.id === q.id); if (i >= 0) L.questions[i] = q; else L.questions.push(q); fire(); },
     deleteQuestion: async (id) => { L.questions = L.questions.filter((q) => q.id !== id); fire(); },
@@ -351,8 +425,10 @@ function starterQuestions() {
     { type: "words", prompt: "In one word, how are you feeling today?", options: [], scale: null },
     { type: "poll", prompt: "Which topic should we go deeper on?", options: ["Product roadmap", "Customer stories", "Team rituals", "Open Q&A"], scale: null },
     { type: "scale", prompt: "How confident are you about next quarter?", options: [], scale: { max: 5, minLabel: "Not at all", maxLabel: "Very" } },
-    { type: "qa", prompt: "What would you like to ask the team?", options: [], scale: null }
-  ].map((q, i) => Object.assign({ id: uidGen() + i, order: i + 1, round: 1 }, q));
+    { type: "qa", prompt: "What would you like to ask the team?", options: [], scale: null },
+    { type: "quiz", prompt: "Quick quiz: which planet is closest to the sun?", options: ["Venus", "Mercury", "Mars", "Earth"], scale: null, quiz: { correct: 1, limit: 20 } },
+    { type: "leaderboard", prompt: "Leaderboard", options: [], scale: null }
+  ].map((q, i) => Object.assign({ id: uidGen() + i, order: i + 1, round: 1, pid: curPid() }, q));
 }
 
 /* ---------- Aggregation ---------- */
@@ -364,7 +440,73 @@ function answersFor(q) {
   }
   return out;
 }
-const myDoc = () => ({ answers: S.mine, asks: S.myAsks, votes: S.myVotes });
+const myDoc = () => { const d = { answers: S.mine, asks: S.myAsks, votes: S.myVotes }; if (S.myName) d.name = S.myName; return d; };
+
+/* Quiz: points = 1000 for an instant correct answer, sliding to 500 at the time limit. Wrong or late = 0.
+ * Elapsed time is measured on each phone from when it first showed the question (no shared clock). */
+const quizLimit = (q) => ((q.quiz && QUIZ_LIMITS.includes(q.quiz.limit)) ? q.quiz.limit : 20) * 1000;
+const quizCorrect = (q) => (q.quiz && Number.isInteger(q.quiz.correct) ? q.quiz.correct : 0);
+const seen = {};
+function seenAt(q) {
+  const k = q.id + ":" + (q.round || 1) + ":" + (+S.session.startedAt || 0);
+  if (!seen[k]) {
+    const st = +safeStore(() => sessionStorage.getItem("bm-seen:" + k));
+    seen[k] = st > 0 ? st : Date.now();
+    safeStore(() => sessionStorage.setItem("bm-seen:" + k, String(seen[k])));
+  }
+  return seen[k];
+}
+/* fromStage: the presenter's own clock set session.startedAt, so the stage counts from it. */
+function quizLeft(q, fromStage) {
+  if (S.session.locked) return 0;
+  const start = fromStage && +S.session.startedAt ? +S.session.startedAt : seenAt(q);
+  return Math.max(0, quizLimit(q) - (Date.now() - start));
+}
+function quizPoints(q, a) {
+  if (!a || a.v !== quizCorrect(q)) return 0;
+  const lim = quizLimit(q), ms = Number.isFinite(+a.ms) ? +a.ms : lim;
+  if (ms > lim + 1000) return 0;
+  return Math.round(1000 - 500 * Math.min(Math.max(ms, 0), lim) / lim);
+}
+const cleanName = (s) => clampStr(s, 24).replace(/\s+/g, " ").trim();
+const fmtPts = (n) => Number(n).toLocaleString();
+/* Presentations: each question carries pid; questions without one belong to "legacy". */
+const LEGACY = "legacy";
+const qPid = (q) => q.pid || LEGACY;
+const curPid = () => S.session.presentationId || LEGACY;
+const qsOf = (pid) => S.allQuestions.filter((q) => qPid(q) === pid);
+const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+function presentationsList() {
+  const list = S.presentations.map((p) => ({ id: p.id, name: clampStr(p.name, 80) || "Untitled", date: clampStr(p.date, 10), createdAt: +p.createdAt || 0 }));
+  if (!list.some((p) => p.id === LEGACY) && (qsOf(LEGACY).length || curPid() === LEGACY)) list.push({ id: LEGACY, name: "Earlier questions", date: "", createdAt: 0 });
+  return list.sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.createdAt - a.createdAt);
+}
+const presById = (pid) => presentationsList().find((p) => p.id === pid) || { id: pid, name: "Untitled", date: "" };
+function syncQuestions() { S.questions = qsOf(curPid()); }
+function playersOf(pid) {
+  const ids = new Set(qsOf(pid).map((q) => q.id));
+  return S.responses.filter((r) => Object.keys(r.answers || {}).some((k) => ids.has(k)) || Object.values(r.asks || {}).some((a) => a && ids.has(a.qid))).length;
+}
+function leaderboard(qs) {
+  const quizzes = (qs || S.questions).filter((q) => q.type === "quiz");
+  const rows = S.responses.filter((r) => r.id !== S.uid);
+  if (S.uid) rows.push({ id: S.uid, answers: S.mine, name: S.myName });
+  const out = [];
+  for (const r of rows) {
+    let pts = 0, ms = 0, played = 0, correct = 0;
+    for (const q of quizzes) {
+      const a = r.answers && r.answers[q.id];
+      if (!a || a.round !== (q.round || 1) || !Number.isInteger(a.v)) continue;
+      played++;
+      const p = quizPoints(q, a);
+      if (p) { pts += p; correct++; ms += +a.ms || 0; }
+    }
+    if (played) out.push({ id: r.id, name: cleanName(r.name) || "Anonymous player", nick: cleanName(r.name), pts, correct, played, ms, me: r.id === S.uid });
+  }
+  out.sort((a, b) => (b.pts - a.pts) || (a.ms - b.ms));
+  out.forEach((e, i) => { e.rank = i && out[i - 1].pts === e.pts ? out[i - 1].rank : i + 1; });
+  return out;
+}
 /* Q&A: entries come from every viewer's response doc; my own row uses local state for instant feedback. */
 function qaEntries(q) {
   const round = q.round || 1;
@@ -384,8 +526,8 @@ function qaEntries(q) {
   }
   return out.sort((a, b) => (a.answered - b.answered) || (b.votes - a.votes) || (a.at - b.at));
 }
-const countFor = (q) => (q.type === "qa" ? qaEntries(q).length : answersFor(q).length);
-const nounFor = (q, n) => (q && q.type === "qa" ? (n === 1 ? " question" : " questions") : (n === 1 ? " response" : " responses"));
+const countFor = (q) => (q.type === "qa" ? qaEntries(q).length : q.type === "leaderboard" ? leaderboard().length : answersFor(q).length);
+const nounFor = (q, n) => (q && q.type === "qa" ? (n === 1 ? " question" : " questions") : q && q.type === "leaderboard" ? (n === 1 ? " player" : " players") : (n === 1 ? " response" : " responses"));
 function modQA(q, key, field) {
   const mod = { answered: Object.assign({}, q.mod && q.mod.answered), hidden: Object.assign({}, q.mod && q.mod.hidden) };
   mod[field][key] = 1;
@@ -400,7 +542,7 @@ function toggleVote(key) {
 }
 function aggregate(q) {
   const vals = answersFor(q);
-  if (q.type === "poll") {
+  if (q.type === "poll" || q.type === "quiz") {
     const counts = q.options.map(() => 0);
     vals.forEach((v) => { if (Number.isInteger(v) && v >= 0 && v < counts.length) counts[v]++; });
     return { n: vals.length, counts };
@@ -424,13 +566,14 @@ function aggregate(q) {
 }
 
 /* ---------- Visualisations (shared by stage + audience mini view) ---------- */
-function vizPoll(q, ag) {
+function vizPoll(q, ag, correct) {
   const total = Math.max(1, ag.n);
   const top = Math.max(...ag.counts);
+  const isLead = (i) => (correct != null ? i === correct : top > 0 && ag.counts[i] === top);
   return h("div", { class: "bars" }, q.options.map((o, i) => {
     const pct = Math.round((ag.counts[i] / total) * 100);
-    const row = h("div", { class: "bar-row" + (top > 0 && ag.counts[i] === top ? " lead" : "") },
-      h("div", { class: "bar-label", text: o }),
+    const row = h("div", { class: "bar-row" + (isLead(i) ? " lead" : "") },
+      h("div", { class: "bar-label" }, h("span", { text: o }), correct === i ? h("span", { class: "tick", html: ICON.tick, "aria-label": "Correct answer" }) : null),
       h("div", { class: "bar-val tabnum", text: pct + "%" }),
       h("div", { class: "bar-track" }, h("div", { class: "bar-fill", "data-w": pct })));
     return row;
@@ -484,8 +627,35 @@ function vizQA(q, big) {
     h("button", { class: "upvote", "aria-pressed": String(!!S.myVotes[e.key]), "aria-label": (S.myVotes[e.key] ? "Remove upvote, " : "Upvote, ") + e.votes, title: e.mine ? "You can't upvote your own question" : null, disabled: e.mine || e.answered || !!S.session.locked || !S.uid, onclick: () => toggleVote(e.key) },
       h("span", { html: ICON.up, style: "display:inline-flex" }), h("span", { class: "tabnum", text: e.votes }))))) };
 }
+function vizBoard(big, qs) {
+  const list = leaderboard(qs);
+  if (!list.length) return { node: null, n: 0 };
+  let shown = list.slice(0, big ? 10 : 5);
+  const me = list.find((e) => e.me);
+  if (!big && me && !shown.includes(me)) shown = shown.concat(me);
+  const peak = Math.max(1, list[0].pts);
+  return { n: list.length, node: h("div", { class: "board" }, shown.map((e) =>
+    h("div", { class: "lb-row" + (e.rank === 1 && e.pts > 0 ? " lead" : "") + (e.me && !big ? " me" : "") },
+      h("div", { class: "lb-rank tabnum", text: e.rank }),
+      h("div", { class: "lb-name", text: e.me && !big ? e.name + " (you)" : e.name }),
+      h("div", { class: "lb-pts tabnum", text: fmtPts(e.pts) }),
+      h("div", { class: "bar-track" }, h("div", { class: "bar-fill", "data-w": Math.round((e.pts / peak) * 100) }))))) };
+}
+function vizQuiz(q, big) {
+  const left = quizLeft(q, big);
+  const ag = aggregate(q);
+  if (left <= 0) return { node: ag.n ? vizPoll(q, ag, quizCorrect(q)) : null, n: ag.n };
+  if (!big) return { node: null, n: ag.n, live: true };
+  const lim = quizLimit(q);
+  return { n: ag.n, live: true, node: h("div", { class: "quiz-live", "aria-live": "off" },
+    h("div", {}, h("div", { class: "big-num tabnum", text: Math.ceil(left / 1000) }), h("div", { class: "big-cap", text: "seconds left" })),
+    h("div", { class: "quiz-opts" }, q.options.map((o, i) => h("div", { class: "quiz-opt" }, h("span", { class: "quiz-letter", text: LETTERS[i] }), h("span", { text: o })))),
+    h("div", { class: "timer-track" }, h("div", { class: "timer-fill", "data-w": ((left / lim) * 100).toFixed(1) }))) };
+}
 function viz(q, big) {
   if (q.type === "qa") return vizQA(q, big);
+  if (q.type === "leaderboard" || (q.type === "quiz" && S.session.board)) return vizBoard(big);
+  if (q.type === "quiz") return vizQuiz(q, big);
   const ag = aggregate(q);
   let node = null;
   if (q.type === "poll") node = vizPoll(q, ag);
@@ -523,7 +693,7 @@ function toast(msg) {
 const fail = (what) => (e) => { console.warn(what, e); toast(what + " didn't save. Check your connection and try again."); };
 
 /* ---------- Routing ---------- */
-const VIEWS = ["present", "edit", "join"];
+const VIEWS = ["present", "edit", "history", "join"];
 function currentView() {
   const h0 = location.hash.replace("#", "");
   if (!S.canEdit) return "join";
@@ -536,7 +706,9 @@ window.addEventListener("hashchange", () => render(true));
 const activeQ = () => S.questions.find((q) => q.id === S.session.activeId) || null;
 const idxOf = (q) => S.questions.findIndex((x) => x.id === (q && q.id));
 function setActive(q) {
-  return S.store.setSession({ activeId: q ? q.id : null, hidden: false }).catch(fail("Switching questions"));
+  const patch = { activeId: q ? q.id : null, hidden: false, board: false, startedAt: Date.now() };
+  if (q && q.type === "quiz") patch.locked = false; // a quiz always opens with a running timer
+  return S.store.setSession(patch).catch(fail("Switching questions"));
 }
 
 /* ---------- Render ---------- */
@@ -555,6 +727,7 @@ function render(viewChanged) {
   here.textContent = S.hereCount + " here";
   if (v === "present") renderPresent(changed);
   else if (v === "edit") renderEdit(changed);
+  else if (v === "history") renderHistory(changed);
   else renderJoin(changed);
 }
 
@@ -580,9 +753,12 @@ function renderPresent(rebuild) {
       layer);
     const controls = h("div", { class: "controls" }, h("div", { class: "wrap", id: "controls" }));
     const strip = h("section", { class: "band" }, h("div", { class: "wrap stack" },
-      h("div", { class: "row" }, h("div", { class: "eyebrow", text: "Run of show" }), h("span", { class: "spacer" }), h("button", { class: "link", onclick: () => go("edit"), text: "Edit questions" })),
+      h("div", { class: "row" }, h("div", { class: "eyebrow", id: "run-title", text: "Run of show" }), h("span", { class: "spacer" }), h("button", { class: "link", onclick: () => go("edit"), text: "Edit questions" })),
       h("div", { class: "strip", id: "strip" })));
-    main.replaceChildren(stage, controls, strip);
+    const winners = h("section", { class: "band alt", id: "winners-band", hidden: true }, h("div", { class: "wrap stack" },
+      h("div", { class: "row" }, h("div", { class: "eyebrow", text: "Winners · only you see this" }), h("span", { class: "spacer" }), h("span", { class: "muted", style: "font-size:13px", text: "Real names for handing out prizes. Not shown in full screen." })),
+      h("div", { class: "card", style: "padding:20px 24px;overflow-x:auto", id: "winners" })));
+    main.replaceChildren(stage, controls, winners, strip);
     presentEls = { vizBox, qrBox, lastQrUrl: null, lastKey: null };
   }
   const q = activeQ();
@@ -590,13 +766,16 @@ function renderPresent(rebuild) {
   // Top line
   const top = $("stage-top");
   fill(top, 
-    h("span", { class: "live" }, h("span", { class: "dot" + (q && !S.session.locked ? " pulse" : "") }), q ? (S.session.locked ? "Voting closed" : "Live") : "Not started"),
+    h("span", { class: "live" }, h("span", { class: "dot" + (q && !S.session.locked ? " pulse" : "") }), q ? (q.type === "leaderboard" ? "Live" : S.session.locked ? (q.type === "quiz" ? "Time's up" : "Voting closed") : "Live") : "Not started"),
     q ? h("span", { class: "tabnum", text: "Question " + (i + 1) + " of " + S.questions.length }) : null,
     q ? h("span", { text: TYPE_LABEL[q.type] }) : null,
+    h("span", { text: presById(curPid()).name }),
     S.mode === "preview" ? h("span", { text: "Preview mode" }) : null);
+  if ($("run-title")) $("run-title").textContent = "Run of show · " + presById(curPid()).name;
   $("stage-q").textContent = q ? q.prompt : (S.questions.length ? "Ready when you are." : "Add your first question.");
   // Viz
-  const key = q ? q.id + ":" + (q.round || 1) + ":" + !!S.session.hidden : "none";
+  const quizPhase = q && q.type === "quiz" ? (S.session.board ? "b" : quizLeft(q, true) > 0 ? "l" : "r") : "";
+  const key = q ? q.id + ":" + (q.round || 1) + ":" + !!S.session.hidden + ":" + quizPhase : "none";
   let n = 0;
   if (!q) {
     presentEls.vizBox.replaceChildren(h("p", { class: "waiting", text: S.questions.length ? "Pick a question below or press Next to go live." : "Your questions show here once you add them." }),
@@ -604,13 +783,15 @@ function renderPresent(rebuild) {
   } else {
     const r = viz(q, true);
     n = r.n;
-    if (S.session.hidden) presentEls.vizBox.replaceChildren(h("p", { class: "waiting", text: "Results are hidden. " + n + nounFor(q, n) + " so far." }));
-    else if (!n) presentEls.vizBox.replaceChildren(h("p", { class: "waiting", text: q.type === "qa" ? "Waiting for the first question from the room." : "Waiting for the first response." }));
+    const isBoard = q.type === "leaderboard" || quizPhase === "b";
+    if (quizPhase === "b") n = answersFor(q).length;
+    if (S.session.hidden && !r.live) presentEls.vizBox.replaceChildren(h("p", { class: "waiting", text: "Results are hidden. " + n + nounFor(q, n) + " so far." }));
+    else if (!r.n && !r.live) presentEls.vizBox.replaceChildren(h("p", { class: "waiting", text: q.type === "qa" ? "Waiting for the first question from the room." : isBoard ? "No scores yet. Run a quiz question first." : q.type === "quiz" ? "Time's up. Nobody answered." : "Waiting for the first response." }));
     else { if (presentEls.lastKey !== key) presentEls.vizBox.replaceChildren(); patchViz(presentEls.vizBox, r.node); }
   }
   presentEls.lastKey = key;
   $("c-resp").textContent = n;
-  $("c-resp-label").textContent = q && q.type === "qa" ? "Questions" : "Responses";
+  $("c-resp-label").textContent = q && q.type === "qa" ? "Questions" : q && q.type === "leaderboard" ? "Players" : "Responses";
   $("c-here").textContent = Math.max(0, S.hereCount - 1);
   // Join line + QR
   const url = S.session.joinUrl || "";
@@ -634,11 +815,14 @@ function renderPresent(rebuild) {
     h("button", { class: "btn secondary small", id: "btn-prev", disabled: !hasPrev, onclick: () => setActive(S.questions[i - 1]), html: ICON.prev + "<span>Previous</span>" }),
     h("button", { class: "btn small", id: "btn-next", disabled: !(hasNext || (!q && S.questions.length)), onclick: () => setActive(S.questions[q ? i + 1 : 0]), html: "<span>Next</span>" + ICON.next }),
     h("span", { class: "spacer" }),
-    q ? h("button", { class: "toggle", id: "tg-hide", "aria-pressed": String(!!S.session.hidden), onclick: () => S.store.setSession({ hidden: !S.session.hidden }).catch(fail("Hiding results")), text: S.session.hidden ? "Show results" : "Hide results" }) : null,
-    q ? h("button", { class: "toggle", id: "tg-lock", "aria-pressed": String(!!S.session.locked), onclick: () => S.store.setSession({ locked: !S.session.locked }).catch(fail("Closing voting")), text: S.session.locked ? "Reopen voting" : "Close voting" }) : null,
-    q ? (confirmReset
+    q && q.type === "quiz" ? h("button", { class: "toggle", id: "tg-board", "aria-pressed": String(!!S.session.board), onclick: () => S.store.setSession({ board: !S.session.board }).catch(fail("Leaderboard")), text: S.session.board ? "Back to question" : "Show leaderboard" }) : null,
+    q && q.type === "quiz" && quizPhase === "l" ? h("button", { class: "toggle", id: "tg-end", onclick: () => S.store.setSession({ locked: true }).catch(fail("Ending the timer")), text: "End timer" }) : null,
+    q && q.type === "quiz" && quizPhase === "r" ? h("button", { class: "toggle", id: "tg-restart", onclick: () => setActive(q), text: "Restart timer" }) : null,
+    q && q.type !== "leaderboard" ? h("button", { class: "toggle", id: "tg-hide", "aria-pressed": String(!!S.session.hidden), onclick: () => S.store.setSession({ hidden: !S.session.hidden }).catch(fail("Hiding results")), text: S.session.hidden ? "Show results" : "Hide results" }) : null,
+    q && q.type !== "quiz" && q.type !== "leaderboard" ? h("button", { class: "toggle", id: "tg-lock", "aria-pressed": String(!!S.session.locked), onclick: () => S.store.setSession({ locked: !S.session.locked }).catch(fail("Closing voting")), text: S.session.locked ? "Reopen voting" : "Close voting" }) : null,
+    q && q.type !== "leaderboard" ? (confirmReset
       ? h("span", { class: "confirm" }, h("span", { text: "Clear all responses to this question?" }),
-          h("button", { class: "btn danger small", id: "btn-reset-yes", onclick: () => { confirmReset = false; S.store.saveQuestion(Object.assign({}, q, { round: (q.round || 1) + 1 })).catch(fail("Clearing responses")); }, text: "Clear" }),
+          h("button", { class: "btn danger small", id: "btn-reset-yes", onclick: () => { confirmReset = false; S.store.saveQuestion(Object.assign({}, q, { round: (q.round || 1) + 1 })).then(() => q.type === "quiz" && setActive(q)).catch(fail("Clearing responses")); }, text: "Clear" }),
           h("button", { class: "btn ghost small", onclick: () => { confirmReset = false; render(false); }, text: "Cancel" }))
       : h("button", { class: "toggle", id: "btn-reset", onclick: () => { confirmReset = true; render(false); }, text: "Clear responses" })) : null,
     h("button", { class: "toggle", id: "btn-full", onclick: () => { const s = $("stage"); (s.requestFullscreen ? s.requestFullscreen() : Promise.reject()).catch(() => toast("Full screen isn't available here.")); }, html: ICON.expand + "<span>Full screen</span>" }),
@@ -649,6 +833,47 @@ function renderPresent(rebuild) {
     h("button", { class: "chip-q", "aria-current": String(x.id === S.session.activeId), onclick: () => setActive(x) },
       h("span", { class: "eyebrow", text: (k + 1) + " · " + TYPE_LABEL[x.type] }),
       h("span", { class: "q", text: x.prompt }))) : [h("p", { class: "muted", text: "No questions yet." })]));
+  renderWinners(q);
+}
+let winnersKey = "";
+function renderWinners(q) {
+  const band = $("winners-band");
+  if (!band) return;
+  const show = !!q && (q.type === "leaderboard" || q.type === "quiz") && S.questions.some((x) => x.type === "quiz");
+  band.hidden = !show;
+  if (!show) return;
+  const list = leaderboard().slice(0, 20);
+  resolveNames(list.map((e) => e.id));
+  const k = JSON.stringify(list.map((e) => [e.id, e.rank, e.pts, e.nick, S.realNames[e.id] || ""]));
+  if (k === winnersKey && $("winners").firstChild) return;
+  winnersKey = k;
+  fill($("winners"), winnersTable(list));
+}
+function winnersTable(list) {
+  const realOf = (e) => S.realNames[e.id] || (S.mode === "preview" ? "Shown in the live artifact" : "Not available");
+  return list.length
+    ? h("table", { class: "winners" },
+        h("thead", {}, h("tr", {}, h("th", { class: "num", text: "#" }), h("th", { text: "Name" }), h("th", { text: "Nickname" }), h("th", { class: "num", text: "Correct" }), h("th", { class: "num", text: "Points" }))),
+        h("tbody", {}, list.map((e) => h("tr", {},
+          h("td", { class: "num", text: e.rank }),
+          h("td", { class: "real", text: realOf(e) }),
+          h("td", { text: e.nick || "—" }),
+          h("td", { class: "num", text: e.correct + "/" + e.played }),
+          h("td", { class: "num", text: fmtPts(e.pts) })))))
+    : h("p", { class: "muted", style: "margin:0", text: "No scores yet." });
+}
+/* Resolve real names for ids on screen. Names are never stored; the platform caches lookups. */
+let namesAsked = "";
+function resolveNames(ids) {
+  if (!S.userApi || !ids.length) return;
+  const k = ids.slice().sort().join(",");
+  if (k === namesAsked) return;
+  namesAsked = k;
+  S.userApi.profiles(ids).then((ps) => {
+    let changed = false;
+    for (const id of ids) { const n = (ps[id] && ps[id].name) || ""; if (n && S.realNames[id] !== n) { S.realNames[id] = n; changed = true; } }
+    if (changed) schedule();
+  }).catch(() => {});
 }
 document.addEventListener("keydown", (e) => {
   if (S.view !== "present" || e.target.closest("input,textarea,select")) return;
@@ -660,7 +885,7 @@ document.addEventListener("keydown", (e) => {
 /* ===== Questions editor view ===== */
 let draft = null;           // question being composed
 let confirmDel = null;
-function blankDraft(type) { return { id: null, type: type || "poll", prompt: "", optionsText: "", scaleMax: 5, minLabel: "Not at all", maxLabel: "Very" }; }
+function blankDraft(type) { return { id: null, type: type || "poll", prompt: type === "leaderboard" ? "Leaderboard" : "", optionsText: "", scaleMax: 5, minLabel: "Not at all", maxLabel: "Very", correct: 0, limit: 20 }; }
 function renderEdit(rebuild) {
   const main = $("view");
   if (rebuild || !$("qlist")) {
@@ -669,7 +894,8 @@ function renderEdit(rebuild) {
       h("section", { class: "band" }, h("div", { class: "wrap stack" },
         h("div", { class: "eyebrow", text: "Questions" }),
         h("h1", { class: "display", style: "margin:0;font-size:clamp(32px,5vw,56px);line-height:1.05", text: "Ask the room." }),
-        h("p", { class: "muted", style: "margin:0;max-width:56ch", text: "Write polls, word clouds and rating scales. Press Present on any question to put it on screen and on every phone in the room." }))),
+        h("p", { style: "margin:0;font-weight:600", id: "edit-pres" }, "Editing: ", presById(curPid()).name, " ", h("button", { class: "link", onclick: () => go("history"), text: "Change presentation" })),
+        h("p", { class: "muted", style: "margin:0;max-width:56ch", text: "Write polls, word clouds, rating scales, Q&A and timed quizzes with a leaderboard. Press Present on any question to put it on screen and on every phone in the room." }))),
       h("section", { class: "band alt" }, h("div", { class: "wrap grid-2" },
         h("div", { class: "card" }, h("div", { class: "qlist", id: "qlist" })),
         h("div", { class: "stack" }, h("div", { class: "card", id: "composer" }), h("div", { class: "card", id: "settings" })))));
@@ -710,16 +936,32 @@ function swap(a, b) {
   Promise.all([S.store.saveQuestion(Object.assign({}, qa, { order: qb.order })), S.store.saveQuestion(Object.assign({}, qb, { order: qa.order }))]).catch(fail("Reordering"));
 }
 function toDraft(q) {
-  return { id: q.id, type: q.type, prompt: q.prompt, optionsText: (q.options || []).join("\n"), scaleMax: (q.scale && q.scale.max) || 5, minLabel: (q.scale && q.scale.minLabel) || "", maxLabel: (q.scale && q.scale.maxLabel) || "", order: q.order, round: q.round };
+  return { id: q.id, type: q.type, prompt: q.prompt, optionsText: (q.options || []).join("\n"), scaleMax: (q.scale && q.scale.max) || 5, minLabel: (q.scale && q.scale.minLabel) || "", maxLabel: (q.scale && q.scale.maxLabel) || "", correct: quizCorrect(q), limit: quizLimit(q) / 1000, order: q.order, round: q.round };
 }
 function renderComposer() {
   const box = $("composer");
   if (!box) return;
   const d = draft;
   const seg = h("div", { class: "seg", role: "group", "aria-label": "Question type" },
-    Object.entries(TYPE_LABEL).map(([k, label]) => h("button", { type: "button", "aria-pressed": String(d.type === k), onclick: () => { d.type = k; renderComposer(); }, text: label })));
-  const extra = d.type === "poll"
-    ? h("label", { class: "field" }, "Options, one per line (2 to 8)", h("textarea", { class: "input", id: "f-options", oninput: (e) => (d.optionsText = e.target.value), placeholder: "Option A\nOption B" }))
+    Object.entries(TYPE_LABEL).map(([k, label]) => h("button", { type: "button", "aria-pressed": String(d.type === k), onclick: () => { d.type = k; if (k === "leaderboard" && !d.prompt.trim()) d.prompt = "Leaderboard"; renderComposer(); }, text: label })));
+  const optLines = () => d.optionsText.split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 8);
+  const refillCorrect = () => {
+    const sel = $("f-correct"); if (!sel) return;
+    const opts = optLines();
+    if (d.correct >= opts.length) d.correct = 0;
+    sel.replaceChildren(...(opts.length ? opts : ["Add options above"]).map((o, i) => h("option", { value: i, selected: d.correct === i, text: opts.length ? LETTERS[i] + ". " + o : o })));
+    sel.disabled = !opts.length;
+  };
+  const optsField = h("label", { class: "field" }, "Options, one per line (2 to 8)", h("textarea", { class: "input", id: "f-options", oninput: (e) => { d.optionsText = e.target.value; refillCorrect(); }, placeholder: "Option A\nOption B" }));
+  const extra = d.type === "poll" ? optsField
+    : d.type === "quiz"
+      ? h("div", { class: "stack" }, optsField,
+          h("div", { class: "row", style: "align-items:stretch" },
+            h("label", { class: "field", style: "flex:2;min-width:180px" }, "Correct answer", h("select", { class: "input", id: "f-correct", onchange: (e) => (d.correct = +e.target.value) })),
+            h("label", { class: "field", style: "flex:1;min-width:120px" }, "Time limit", h("select", { class: "input", id: "f-limit", onchange: (e) => (d.limit = +e.target.value) }, QUIZ_LIMITS.map((n) => h("option", { value: n, selected: d.limit === n, text: n + " seconds" }))))),
+          h("p", { class: "muted", style: "margin:0;font-size:14px", text: "Faster correct answers score more: 1,000 points instantly, down to 500 at the buzzer. Players pick a nickname for the leaderboard." }))
+    : d.type === "leaderboard"
+      ? h("p", { class: "muted", style: "margin:0;font-size:14px", text: "Shows the top 10 players by total quiz points. Each phone shows that person's rank. Place it after your quiz questions." })
     : d.type === "scale"
       ? h("div", { class: "stack" },
           h("label", { class: "field" }, "Points", h("select", { class: "input", id: "f-max", onchange: (e) => (d.scaleMax = +e.target.value) }, [5, 7, 10].map((n) => h("option", { value: n, selected: d.scaleMax === n, text: "1 to " + n })))),
@@ -739,6 +981,7 @@ function renderComposer() {
   box.replaceChildren(form);
   $("f-prompt").value = d.prompt;
   if ($("f-options")) $("f-options").value = d.optionsText;
+  refillCorrect();
   if ($("f-min")) { $("f-min").value = d.minLabel; $("f-maxl").value = d.maxLabel; }
 }
 function saveDraft() {
@@ -746,14 +989,16 @@ function saveDraft() {
   const prompt = d.prompt.trim();
   if (!prompt) return toast("Write the question first.");
   const options = d.optionsText.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 8).map((s) => clampStr(s, 80));
-  if (d.type === "poll" && options.length < 2) return toast("A poll needs at least two options.");
+  if ((d.type === "poll" || d.type === "quiz") && options.length < 2) return toast(d.type === "quiz" ? "A quiz needs at least two options." : "A poll needs at least two options.");
   const prev = d.id && S.questions.find((q) => q.id === d.id);
   const q = {
     id: d.id || uidGen(),
+    pid: prev ? qPid(prev) : curPid(),
     type: d.type,
     prompt: clampStr(prompt, 160),
-    options: d.type === "poll" ? options : [],
+    options: d.type === "poll" || d.type === "quiz" ? options : [],
     scale: d.type === "scale" ? { max: d.scaleMax, minLabel: clampStr(d.minLabel, 40), maxLabel: clampStr(d.maxLabel, 40) } : null,
+    quiz: d.type === "quiz" ? { correct: Math.min(d.correct, options.length - 1), limit: QUIZ_LIMITS.includes(d.limit) ? d.limit : 20 } : null,
     order: prev ? prev.order : (S.questions.reduce((m, x) => Math.max(m, x.order || 0), 0) + 1),
     // Changing a poll's options or a scale's range starts a fresh round so old answers can't misalign.
     round: prev ? ((prev.type !== d.type || JSON.stringify(prev.options) !== JSON.stringify(options) || (prev.scale && prev.scale.max) !== d.scaleMax) ? (prev.round || 1) + 1 : (prev.round || 1)) : 1
@@ -775,13 +1020,174 @@ function renderSettings() {
   $("s-title").value = title; $("s-url").value = url;
 }
 
+/* ===== Presentations (history) ===== */
+let histSel = null, histKey = "", newPres = null, liveConfirm = null;
+function renderHistory(rebuild) {
+  const main = $("view");
+  if (!newPres) newPres = { name: "", date: todayStr(), from: "", live: true };
+  if (rebuild || !$("hist-list")) {
+    histKey = "";
+    main.replaceChildren(
+      h("section", { class: "band" }, h("div", { class: "wrap stack" },
+        h("div", { class: "eyebrow", text: "Presentations" }),
+        h("h1", { class: "display", style: "margin:0;font-size:clamp(32px,5vw,56px);line-height:1.05", text: "Every session, kept." }),
+        h("p", { class: "muted", style: "margin:0;max-width:60ch", text: "Start a new presentation each week. Past ones keep their questions, results and leaderboard. The audience link stays the same; phones always show the live one." }))),
+      h("section", { class: "band alt" }, h("div", { class: "wrap grid-2" },
+        h("div", { class: "card" }, h("div", { class: "qlist", id: "hist-list" })),
+        h("div", { class: "card", id: "hist-new" }))),
+      h("section", { class: "band", id: "hist-detail-band" }, h("div", { class: "wrap stack", id: "hist-detail" })));
+    renderNewPres();
+  }
+  const live = curPid();
+  const list = presentationsList();
+  fill($("hist-list"), list.length ? list.map((p) => {
+    const nq = qsOf(p.id).length, np = playersOf(p.id), isLive = p.id === live;
+    return h("div", { class: "qitem" },
+      h("div", { class: "qtype", html: ICON.poll }),
+      h("div", { style: "min-width:0" },
+        h("div", { class: "q" }, p.name, isLive ? h("span", { class: "live-tag", text: "Live" }) : null),
+        h("div", { class: "meta tabnum", text: [p.date || "No date", nq + (nq === 1 ? " question" : " questions"), np + (np === 1 ? " player" : " players")].join(" · ") })),
+      liveConfirm === p.id
+        ? h("div", { class: "confirm" },
+            h("button", { class: "btn small", onclick: () => { liveConfirm = null; makeLive(p.id); }, text: "Go live" }),
+            h("button", { class: "btn ghost small", onclick: () => { liveConfirm = null; render(false); }, text: "Cancel" }))
+        : h("div", { class: "qactions" },
+            h("button", { class: "btn secondary small", "aria-pressed": String(histSel === p.id), onclick: () => { histSel = p.id; histKey = ""; render(false); $("hist-detail-band").scrollIntoView({ behavior: "smooth" }); }, text: "Results" }),
+            isLive ? null : h("button", { class: "btn ghost small", onclick: () => { liveConfirm = p.id; render(false); }, text: "Make live" })));
+  }) : [h("p", { class: "muted", text: "No presentations yet. Create your first one." })]);
+  renderHistDetail();
+}
+function makeLive(pid) {
+  S.store.setSession({ presentationId: pid, activeId: null, hidden: false, board: false, locked: false })
+    .then(() => { toast(presById(pid).name + " is live"); go("present"); }).catch(fail("Switching presentations"));
+}
+function renderNewPres() {
+  const box = $("hist-new");
+  if (!box) return;
+  const d = newPres;
+  box.replaceChildren(h("form", { class: "stack", onsubmit: (e) => { e.preventDefault(); createPresentation(); } },
+    h("strong", { style: "font-size:20px", text: "New presentation" }),
+    h("label", { class: "field" }, "Name", h("input", { class: "input", id: "np-name", maxlength: 80, required: true, placeholder: "Week 49 · AI Quiz", oninput: (e) => (d.name = e.target.value) })),
+    h("label", { class: "field" }, "Date", h("input", { class: "input", id: "np-date", type: "date", oninput: (e) => (d.date = e.target.value) })),
+    h("label", { class: "field" }, "Questions", h("select", { class: "input", id: "np-from", onchange: (e) => (d.from = e.target.value) },
+      h("option", { value: "", text: "Start blank" }),
+      presentationsList().filter((p) => qsOf(p.id).length).map((p) => h("option", { value: p.id, selected: d.from === p.id, text: "Copy questions from " + p.name })))),
+    h("label", { class: "check" }, h("input", { type: "checkbox", id: "np-live", checked: d.live, onchange: (e) => (d.live = e.target.checked) }), "Make it live now"),
+    h("p", { class: "muted", style: "margin:0;font-size:14px", text: "Copied questions start with no answers. The original presentation keeps its results." }),
+    h("div", {}, h("button", { class: "btn", type: "submit", id: "np-create", text: "Create presentation" }))));
+  $("np-name").value = d.name; $("np-date").value = d.date;
+}
+function createPresentation() {
+  const d = newPres, name = clampStr(d.name.trim(), 80);
+  if (!name) return toast("Name the presentation first.");
+  const pid = "p" + uidGen().slice(1);
+  const copies = d.from ? qsOf(d.from).slice().sort((a, b) => a.order - b.order).map((q, k) => {
+    const c = Object.assign({}, q, { id: uidGen() + k, pid, order: k + 1, round: 1 }); delete c.mod; return c;
+  }) : [];
+  S.store.savePresentation({ id: pid, name, date: /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : todayStr(), createdAt: Date.now() })
+    .then(() => Promise.all(copies.map((q) => S.store.saveQuestion(q))))
+    .then(() => {
+      const live = d.live;
+      newPres = null; histSel = pid;
+      if (live) return S.store.setSession({ presentationId: pid, activeId: null, hidden: false, board: false, locked: false })
+        .then(() => { toast(name + " created and live"); go(copies.length ? "present" : "edit"); });
+      toast(name + " created"); render(true);
+    }).catch(fail("The presentation"));
+}
+function pastViz(q) {
+  if (q.type === "leaderboard") return null;
+  if (q.type === "qa") {
+    const list = qaEntries(q);
+    return list.length ? h("ol", { class: "qa-list" }, list.map((e) => h("li", {}, e.text, h("span", { class: "muted tabnum", text: " · " + e.votes + (e.votes === 1 ? " vote" : " votes") + (e.answered ? " · answered" : "") })))) : null;
+  }
+  const ag = aggregate(q);
+  if (!ag.n) return null;
+  if (q.type === "quiz") return vizPoll(q, ag, quizCorrect(q));
+  if (q.type === "poll") return vizPoll(q, ag);
+  if (q.type === "words") return vizWords(ag, false);
+  return vizScale(q, ag);
+}
+function renderHistDetail() {
+  const box = $("hist-detail");
+  if (!box) return;
+  const list = presentationsList();
+  if (!histSel || !list.some((p) => p.id === histSel)) histSel = curPid();
+  const p = presById(histSel), qs = qsOf(histSel).slice().sort((a, b) => a.order - b.order);
+  const board = leaderboard(qs).slice(0, 20);
+  resolveNames(board.map((e) => e.id));
+  const key = JSON.stringify([histSel, p.name, p.date, qs.map((q) => [q.id, q.round, countFor(q)]), board.map((e) => [e.id, e.pts, S.realNames[e.id] || ""]), !!S.dl]);
+  if (key === histKey) return;
+  histKey = key;
+  let nm = p.name, dt = p.date;
+  const canExport = !!S.dl || S.mode === "preview";
+  fill(box,
+    h("div", { class: "row" },
+      h("div", { class: "stack", style: "gap:4px;min-width:0" }, h("div", { class: "eyebrow", text: "Results" + (histSel === curPid() ? " · Live" : "") }), h("h2", { class: "display", style: "margin:0;font-size:clamp(26px,3.6vw,40px);line-height:1.1;overflow-wrap:anywhere", text: p.name })),
+      h("span", { class: "spacer" }),
+      canExport ? h("button", { class: "btn", id: "btn-csv", onclick: () => exportCsv(histSel), text: "Download CSV" }) : h("span", { class: "muted", style: "font-size:13px", text: "CSV download isn't available in this view." })),
+    h("form", { class: "row", style: "align-items:flex-end", onsubmit: (e) => { e.preventDefault(); const n = clampStr(nm.trim(), 80); if (!n) return toast("Name the presentation first."); S.store.savePresentation({ id: histSel, name: n, date: /^\d{4}-\d{2}-\d{2}$/.test(dt) ? dt : "", createdAt: (S.presentations.find((x) => x.id === histSel) || {}).createdAt || Date.now() }).then(() => toast("Saved")).catch(fail("The presentation")); } },
+      h("label", { class: "field", style: "flex:2;min-width:200px" }, "Name", h("input", { class: "input", id: "hd-name", maxlength: 80, value: nm, oninput: (e) => (nm = e.target.value) })),
+      h("label", { class: "field", style: "flex:1;min-width:150px" }, "Date", h("input", { class: "input", id: "hd-date", type: "date", value: dt, oninput: (e) => (dt = e.target.value) })),
+      h("button", { class: "btn secondary", type: "submit", text: "Rename" })),
+    qs.some((q) => q.type === "quiz") ? h("div", { class: "card stack", style: "overflow-x:auto" }, h("div", { class: "eyebrow", text: "Leaderboard and winners" }), winnersTable(board)) : null,
+    qs.length ? h("div", { class: "hist-results" }, qs.filter((q) => q.type !== "leaderboard").map((q, i) => {
+      const node = pastViz(q), n = countFor(q);
+      return h("div", { class: "card hist-q" },
+        h("div", { class: "eyebrow tabnum", text: (i + 1) + " · " + TYPE_LABEL[q.type] + " · " + n + nounFor(q, n) }),
+        h("div", { class: "q", text: q.prompt }),
+        h("div", { class: "mini" }, node || h("p", { class: "muted", style: "margin:0", text: "No responses." })));
+    })) : h("p", { class: "muted", text: "This presentation has no questions yet." }));
+  animateIn(box);
+}
+/* CSV: one file per presentation with the leaderboard (real names) and every question's results. */
+function csvCell(v) {
+  if (typeof v === "number") return String(v);
+  let s = String(v == null ? "" : v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // keep viewer text from running as a spreadsheet formula
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+async function exportCsv(pid) {
+  const p = presById(pid), qs = qsOf(pid).slice().sort((a, b) => a.order - b.order);
+  const board = leaderboard(qs);
+  if (S.userApi && board.length) {
+    try { const ps = await S.userApi.profiles(board.map((e) => e.id)); board.forEach((e) => { const n = ps[e.id] && ps[e.id].name; if (n) S.realNames[e.id] = n; }); } catch (e) { /* names stay blank */ }
+  }
+  const rows = [["Presentation", p.name], ["Date", p.date], ["Exported", new Date().toLocaleString()], []];
+  if (board.length) {
+    rows.push(["Leaderboard"], ["Rank", "Name", "Nickname", "Correct", "Answered", "Points"]);
+    board.forEach((e) => rows.push([e.rank, S.realNames[e.id] || "", e.nick || "", e.correct, e.played, e.pts]));
+    rows.push([]);
+  }
+  rows.push(["Results"], ["#", "Type", "Question", "Answer", "Count", "Percent", "Correct"]);
+  qs.filter((q) => q.type !== "leaderboard").forEach((q, i) => {
+    const base = [i + 1, TYPE_LABEL[q.type], q.prompt];
+    if (q.type === "qa") { const l = qaEntries(q); if (!l.length) rows.push(base.concat(["(no questions)"])); l.forEach((e) => rows.push(base.concat([e.text, e.votes, "", e.answered ? "Answered" : ""]))); return; }
+    const ag = aggregate(q), pct = (c) => (ag.n ? Math.round((c / ag.n) * 100) + "%" : "0%");
+    if (q.type === "poll" || q.type === "quiz") q.options.forEach((o, j) => rows.push(base.concat([o, ag.counts[j], pct(ag.counts[j]), q.type === "quiz" ? (j === quizCorrect(q) ? "Yes" : "No") : ""])));
+    else if (q.type === "words") { if (!ag.words.length) rows.push(base.concat(["(no words)"])); ag.words.forEach((w) => rows.push(base.concat([w.label, w.c, "", ""]))); }
+    else { ag.counts.forEach((c, j) => rows.push(base.concat([String(j + 1), c, pct(c), ""]))); rows.push(base.concat(["Average", ag.n ? +ag.avg.toFixed(2) : 0, "", ""])); }
+  });
+  const csv = "﻿" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
+  const slug = (p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "presentation").slice(0, 60);
+  const filename = "brainmeter-" + slug + (p.date ? "-" + p.date : "") + ".csv";
+  if (S.dl) {
+    S.dl.save({ filename, data: csv }).then(() => toast("CSV saved"))
+      .catch((e) => toast(e && e.code === "declined" ? "Download cancelled." : e && e.code === "rate_limited" ? "A download is already waiting. Try again in a moment." : "This view can't save files. Open the artifact on claude.ai in a browser."));
+  } else if (S.mode === "preview") {
+    const a = h("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: filename });
+    document.body.append(a); a.click(); a.remove();
+  }
+}
+
 /* ===== Join (audience) ===== */
 let joinKey = null, pick = null, wordsDraft = ["", "", ""], editing = false;
 function renderJoin(rebuild) {
   const main = $("view");
   const q = activeQ();
   const mine = q && S.mine[q.id] && S.mine[q.id].round === (q.round || 1) ? S.mine[q.id] : null;
-  const key = [q ? q.id : "-", q ? q.round : 0, !!mine, editing, !!S.session.locked, S.uid ? 1 : 0].join("|");
+  // Quiz phase on this phone: n = nickname first (timer not started), l = live, r = revealed, b = leaderboard
+  const quizPh = q && q.type === "quiz" ? (S.session.board ? "b" : !mine && !S.myName && !S.nickSkipped && !S.session.locked ? "n" : quizLeft(q, false) > 0 ? "l" : "r") : "";
+  const key = [q ? q.id : "-", q ? q.round : 0, !!mine, editing, !!S.session.locked, S.uid ? 1 : 0, quizPh, +S.session.startedAt || 0].join("|");
   if (rebuild || key !== joinKey || !$("join-root")) {
     if (!q || (q && joinKey && joinKey.split("|")[0] !== q.id)) { pick = null; wordsDraft = ["", "", ""]; editing = false; }
     joinKey = key;
@@ -793,9 +1199,12 @@ function renderJoin(rebuild) {
         h("p", { class: "muted", style: "margin:0", text: "The first question appears here as soon as it goes live." })));
     } else {
       content.append(h("div", {},
-        h("span", { class: "eyebrow", text: TYPE_LABEL[q.type] + (S.session.locked ? " · Voting closed" : " · Live") }),
+        h("span", { class: "eyebrow", text: TYPE_LABEL[q.type] + (q.type === "leaderboard" ? "" : S.session.locked ? " · Voting closed" : " · Live") }),
         h("h1", { class: "display", text: q.prompt })));
       if (!S.uid && S.mode === "live") content.append(h("p", { class: "muted", text: "Sign in to claude.ai to answer. You can still watch the results." }));
+      else if (q.type === "leaderboard") content.append(h("div", { class: "done" }, h("strong", { id: "st-title" }), h("span", { class: "muted", id: "st-sub" })));
+      else if (quizPh === "n") content.append(nameForm());
+      else if (q.type === "quiz") content.append(quizCard(q, mine, quizPh));
       else if (S.session.locked && !mine) content.append(h("div", { class: "done" }, h("strong", { text: q.type === "qa" ? "Questions are closed." : "Voting is closed." }), h("span", { class: "muted", text: "Watch the screen for results." })));
       else if (mine && !editing) content.append(h("div", { class: "done" },
         h("strong", { text: q.type === "words" ? "Words sent." : "Vote recorded." }),
@@ -806,17 +1215,31 @@ function renderJoin(rebuild) {
     }
     main.replaceChildren(h("section", { class: "join-view" }, content), reactBar());
   }
+  // Quiz countdown + standing refresh without rebuilding the form
+  if (q && quizPh === "l" && $("quiz-left")) {
+    const left = quizLeft(q, false);
+    $("quiz-left").textContent = Math.ceil(left / 1000);
+    $("quiz-fill").style.width = ((left / quizLimit(q)) * 100).toFixed(1) + "%";
+  }
+  if ($("st-title")) {
+    const list = leaderboard(), me = list.find((e) => e.me);
+    $("st-title").textContent = me ? "You're #" + me.rank + " of " + list.length : "You're not on the board yet.";
+    $("st-sub").textContent = me ? fmtPts(me.pts) + " points · " + me.correct + " of " + me.played + " correct" : "Answer quiz questions to score points.";
+  }
+  if ($("st-line")) $("st-line").textContent = standingLine();
   // Live mini results
   const miniBox = $("mini");
+  const boardish = q && (q.type === "leaderboard" || quizPh === "b");
   if (miniBox && q) {
-    const showIt = q.type === "qa" ? !S.session.hidden : S.session.showResults !== false && !S.session.hidden && (mine || S.session.locked || S.canEdit);
+    const showIt = boardish ? !S.session.hidden : q.type === "quiz" ? quizPh === "r" && S.session.showResults !== false && !S.session.hidden : q.type === "qa" ? !S.session.hidden : S.session.showResults !== false && !S.session.hidden && (mine || S.session.locked || S.canEdit);
     if (!showIt) miniBox.replaceChildren();
     else {
       const r = viz(q, false);
-      if (!r.n) { miniBox.replaceChildren(h("p", { class: "muted", text: q.type === "qa" ? "No questions yet. Be the first to ask." : "Results appear as people answer." })); delete miniBox.dataset.k; }
+      if (!r.n) { miniBox.replaceChildren(h("p", { class: "muted", text: boardish ? "No scores yet." : q.type === "qa" ? "No questions yet. Be the first to ask." : "Results appear as people answer." })); delete miniBox.dataset.k; }
       else {
-        const head = h("div", { class: "row" }, h("span", { class: "eyebrow", text: q.type === "qa" ? "Questions from the room" : "Live results" }), h("span", { class: "spacer" }), h("span", { class: "muted tabnum", style: "font-size:13px", text: r.n + nounFor(q, r.n) }));
-        if (!miniBox.firstElementChild || miniBox.dataset.k !== q.id) { miniBox.replaceChildren(head, h("div", {})); miniBox.dataset.k = q.id; }
+        const head = h("div", { class: "row" }, h("span", { class: "eyebrow", text: boardish ? "Leaderboard" : q.type === "qa" ? "Questions from the room" : "Live results" }), h("span", { class: "spacer" }), h("span", { class: "muted tabnum", style: "font-size:13px", text: r.n + (boardish ? (r.n === 1 ? " player" : " players") : nounFor(q, r.n)) }));
+        const mk = q.id + (boardish ? ":b" : "");
+        if (!miniBox.firstElementChild || miniBox.dataset.k !== mk) { miniBox.replaceChildren(head, h("div", {})); miniBox.dataset.k = mk; }
         else miniBox.firstElementChild.replaceWith(head);
         patchViz(miniBox.lastElementChild, r.node);
       }
@@ -831,6 +1254,49 @@ function summary(q, v) {
   if (q.type === "poll") return "You picked " + (q.options[v] || "an option") + ".";
   if (q.type === "words") return "You sent " + (Array.isArray(v) ? v.join(", ") : "") + ".";
   return "You rated it " + v + " out of " + ((q.scale && q.scale.max) || 5) + ".";
+}
+function standingLine() {
+  const list = leaderboard(), me = list.find((e) => e.me);
+  return me ? "You're #" + me.rank + " of " + list.length + " with " + fmtPts(me.pts) + " points." : "";
+}
+let nameDraft = "";
+function nameForm() {
+  return h("form", { class: "stack", onsubmit: (e) => {
+      e.preventDefault();
+      const n = cleanName(nameDraft);
+      if (!n) return toast("Pick a nickname first.");
+      S.myName = n;
+      S.store.saveMine(myDoc()).catch(fail("Your nickname"));
+      render(true);
+    } },
+    h("label", { class: "field" }, "Nickname for the leaderboard (optional). The timer starts when you join.", h("input", { class: "input", id: "nick", maxlength: 24, autocomplete: "nickname", placeholder: "Your nickname", value: nameDraft, oninput: (e) => (nameDraft = e.target.value) })),
+    h("div", { class: "row" },
+      h("button", { class: "btn", type: "submit", id: "btn-nick", text: "Join the quiz" }),
+      h("button", { class: "btn ghost", type: "button", id: "btn-skip", onclick: () => { S.nickSkipped = true; safeStore(() => sessionStorage.setItem("bm-nick-skip", "1")); render(true); }, text: "Skip" })),
+    h("p", { class: "muted", style: "margin:0;font-size:13px", text: "The presenter sees your claude.ai name next to your score so prizes reach the right person." }));
+}
+function quizCard(q, mine, ph) {
+  const correct = quizCorrect(q), answer = LETTERS[correct] + ". " + (q.options[correct] || "");
+  if (ph === "l" && !mine) {
+    const lim = quizLimit(q), left = quizLeft(q, false);
+    const choose = (i) => {
+      if (quizLeft(q, false) <= 0) { toast("Time's up."); return render(false); }
+      S.mine = Object.assign({}, S.mine, { [q.id]: { v: i, round: q.round || 1, at: Date.now(), ms: Math.max(0, Date.now() - seenAt(q)) } });
+      S.store.saveMine(myDoc()).catch(fail("Your answer"));
+      render(false);
+    };
+    return h("div", { class: "stack" },
+      h("div", { class: "quiz-timer", "aria-live": "off" },
+        h("div", { class: "row" }, h("b", { class: "tabnum", id: "quiz-left", text: Math.ceil(left / 1000) }), h("span", { text: "seconds left · faster answers score more" })),
+        h("div", { class: "timer-track" }, h("div", { class: "timer-fill", id: "quiz-fill", style: "width:" + ((left / lim) * 100).toFixed(1) + "%" }))),
+      h("div", { class: "opts", role: "group", "aria-label": "Answers" }, q.options.map((o, i) => h("button", { class: "opt", id: "qz-" + i, onclick: () => choose(i) }, h("span", { class: "letter", text: LETTERS[i] }), h("span", { text: o })))));
+  }
+  if (ph === "l") return h("div", { class: "done" }, h("strong", { text: "Answer locked in." }), h("span", { class: "muted", text: "You picked " + LETTERS[mine.v] + ". " + (q.options[mine.v] || "") + ". Results show when the timer ends." }));
+  const pts = mine ? quizPoints(q, mine) : 0;
+  return h("div", { class: "done" + (pts ? " ok" : "") },
+    h("strong", { class: mine && !pts ? "wrong" : null, text: !mine ? "Time's up." : pts ? "Correct! +" + fmtPts(pts) + " points" : "Not quite." }),
+    h("span", { class: "muted", text: "The answer was " + answer + "." }),
+    h("span", { class: "muted", id: "st-line" }));
 }
 let qaDraft = "";
 function answerForm(q) {
@@ -896,8 +1362,9 @@ document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () 
 
 function startData(store) {
   S.store = store;
-  store.onSession((s) => { S.session = s || {}; schedule(); });
-  store.onQuestions((qs) => { S.questions = qs.filter((q) => q && q.prompt && TYPE_LABEL[q.type]); schedule(); });
+  store.onSession((s) => { S.session = s || {}; syncQuestions(); schedule(); });
+  store.onQuestions((qs) => { S.allQuestions = qs.filter((q) => q && q.prompt && TYPE_LABEL[q.type]); syncQuestions(); schedule(); });
+  store.onPresentations((ps) => { S.presentations = ps.filter((p) => p && p.name); schedule(); });
   store.onResponses((rs) => {
     S.responses = rs;
     const me = rs.find((r) => r.id === (S.mode === "preview" ? "local" : S.uid));
@@ -905,11 +1372,14 @@ function startData(store) {
       S.mine = Object.assign({}, me.answers, S.mine);
       S.myAsks = Object.assign({}, me.asks, S.myAsks);
       S.myVotes = Object.assign({}, me.votes, S.myVotes);
+      S.myName = S.myName || cleanName(me.name);
       S.mineLoaded = true;
     }
     schedule();
   });
 }
+/* Quiz countdown: re-render while a timer runs. */
+setInterval(() => { const q = activeQ(); if (q && q.type === "quiz" && !S.session.board && !S.session.locked) schedule(); }, 250);
 function bootPreview(reason) {
   if (S.mode !== "loading") return;
   S.mode = "preview"; S.canEdit = true; S.uid = "local"; S.hereCount = 1;
@@ -918,6 +1388,7 @@ function bootPreview(reason) {
   const store = localStore();
   startData(store);
   // Preview only: example questions so the screens have something to show.
+  store.savePresentation({ id: LEGACY, name: "Preview presentation", date: todayStr(), createdAt: Date.now() });
   starterQuestions().forEach((q) => store.saveQuestion(q));
   render(true);
 }
@@ -931,6 +1402,7 @@ async function bootLive() {
   S.mode = "live";
   S.uid = user ? await user.id() : null;
   S.canEdit = user ? await user.canEdit() : false;
+  if (user && S.canEdit) { S.userApi = user; S.dl = await claude.use("downloads"); }
   startData(dbStore(db, S.uid));
   if (room) {
     S.room = room;
@@ -940,6 +1412,7 @@ async function bootLive() {
   }
   render(true);
 }
+S.nickSkipped = safeStore(() => sessionStorage.getItem("bm-nick-skip")) === "1";
 $("view").append(h("div", { class: "wrap", style: "padding-block:64px" }, h("p", { class: "muted", text: "Connecting to the session…" })));
 bootLive();
 })();
