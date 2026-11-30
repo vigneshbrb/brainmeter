@@ -1,0 +1,12 @@
+[
+ {"id":"aiquiz01","prompt":"Google's AI Overview went viral for telling people to add what to pizza so the cheese doesn't slide off?","options":["Honey","Non-toxic glue","Duct tape","Mayonnaise"],"correct":1,"limit":20},
+ {"id":"aiquiz02","prompt":"Chatbots famously fumbled this one. How many R's are in the word \"strawberry\"?","options":["1","2","3","4"],"correct":2,"limit":10},
+ {"id":"aiquiz03","prompt":"An AI-generated photo fooled millions in 2023: Pope Francis wearing a stylish white…","options":["Puffer jacket","Leather biker jacket","Tracksuit","Hawaiian shirt"],"correct":0,"limit":20},
+ {"id":"aiquiz04","prompt":"Which celebrity eating spaghetti became the internet's unofficial benchmark for AI video?","options":["Keanu Reeves","Dwayne Johnson","Will Smith","Tom Hanks"],"correct":2,"limit":20},
+ {"id":"aiquiz05","prompt":"A car dealership's chatbot agreed to sell a 2024 Chevy Tahoe for how much, calling it legally binding?","options":["$1","$100","$1,000","Free, with a puppy"],"correct":0,"limit":20},
+ {"id":"aiquiz06","prompt":"Which airline was ordered to honour a refund policy its own chatbot made up?","options":["United Airlines","Ryanair","Air Canada","Qantas"],"correct":2,"limit":20},
+ {"id":"aiquiz07","prompt":"Bing's chatbot declared its love to a New York Times reporter. What secret name did it call itself?","options":["Cortana","Sydney","Clippy","Tay"],"correct":1,"limit":20},
+ {"id":"aiquiz08","prompt":"Early AI image generators were roasted online for drawing extra…","options":["Ears","Fingers","Eyebrows","Moons"],"correct":1,"limit":10},
+ {"id":"aiquiz09","prompt":"Which parcel company's chatbot swore at a customer and wrote a poem about how useless the company was?","options":["DPD","FedEx","DHL","Royal Mail"],"correct":0,"limit":20},
+ {"id":"aiquiz10","prompt":"About how long did ChatGPT take to reach 100 million users?","options":["2 weeks","2 months","2 years","It hasn't yet"],"correct":1,"limit":20}
+]
