@@ -31,7 +31,7 @@ This repo's purpose is to become the user's own Claude Artifact. When a user ope
 4. **Publish `dist/brainmeter.html`, never `src/app.html`** (the template has no theme).
 5. **Capabilities on first publish** (see `docs/data-model.md`):
    ```json
-   {"db":{"rules":[{"path":"","read":"view","write":"admin"},{"path":"responses","read":"view","write":"admin"},{"path":"responses/{self}","write":"interact"}]},"user":{},"room":{"topics":{"reaction":"interact"}}}
+   {"db":{"rules":[{"path":"","read":"view","write":"admin"},{"path":"responses","read":"view","write":"admin"},{"path":"responses/{self}","write":"interact"}]},"user":{"scopes":["profile"]},"room":{"topics":{"reaction":"interact"}}}
    ```
    On redeploys omit `capabilities` to keep them.
 6. **Artifact page contract:** no `<html>/<head>/<body>` tags; scripts only from cdnjs (pinned versions); no `alert/confirm/prompt`; viewer-supplied text is set with `textContent` only (the `h()` helper does this).

@@ -176,6 +176,14 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .mini .lb-row.lead .bar-fill { background: var(--bm-bar-lead); }
 .mini .lb-row.me .lb-name { font-weight: 600; }
 
+/* Winners (presenter only, under the stage) */
+.winners { width: 100%; border-collapse: collapse; font-size: 15px; }
+.winners th { text-align: left; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--bm-ink-muted); font-weight: 600; padding: 0 12px 8px 0; }
+.winners td { padding: 10px 12px 10px 0; border-top: 1px solid var(--bm-hairline); overflow-wrap: anywhere; }
+.winners .num { text-align: right; font-variant-numeric: tabular-nums; }
+.winners td.num { font-weight: 600; }
+.winners .real { font-weight: 600; }
+
 /* ===== Questions editor ===== */
 .grid-2 { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px; align-items: start; }
 @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -348,7 +356,10 @@ const S = {
   mine: {},                 // my answers {qid: {v, round, at}}
   myAsks: {},               // my Q&A questions {entryId: {qid, round, text, at}}
   myVotes: {},              // my Q&A upvotes {"<userId>:<entryId>": 1}
-  myName: "",               // my leaderboard nickname
+  myName: "",               // my leaderboard nickname (optional)
+  nickSkipped: false,       // I chose to play without a nickname
+  userApi: null,            // user capability (real names for the presenter's Winners panel)
+  realNames: {},            // id -> display name, resolved at render, never stored
   mineLoaded: false,
   hereCount: 0,
   view: null,
@@ -453,7 +464,7 @@ function leaderboard() {
       const p = quizPoints(q, a);
       if (p) { pts += p; correct++; ms += +a.ms || 0; }
     }
-    if (played) out.push({ id: r.id, name: cleanName(r.name) || "Anonymous", pts, correct, played, ms, me: r.id === S.uid });
+    if (played) out.push({ id: r.id, name: cleanName(r.name) || "Anonymous player", nick: cleanName(r.name), pts, correct, played, ms, me: r.id === S.uid });
   }
   out.sort((a, b) => (b.pts - a.pts) || (a.ms - b.ms));
   out.forEach((e, i) => { e.rank = i && out[i - 1].pts === e.pts ? out[i - 1].rank : i + 1; });
@@ -706,7 +717,10 @@ function renderPresent(rebuild) {
     const strip = h("section", { class: "band" }, h("div", { class: "wrap stack" },
       h("div", { class: "row" }, h("div", { class: "eyebrow", text: "Run of show" }), h("span", { class: "spacer" }), h("button", { class: "link", onclick: () => go("edit"), text: "Edit questions" })),
       h("div", { class: "strip", id: "strip" })));
-    main.replaceChildren(stage, controls, strip);
+    const winners = h("section", { class: "band alt", id: "winners-band", hidden: true }, h("div", { class: "wrap stack" },
+      h("div", { class: "row" }, h("div", { class: "eyebrow", text: "Winners · only you see this" }), h("span", { class: "spacer" }), h("span", { class: "muted", style: "font-size:13px", text: "Real names for handing out prizes. Not shown in full screen." })),
+      h("div", { class: "card", style: "padding:20px 24px;overflow-x:auto", id: "winners" })));
+    main.replaceChildren(stage, controls, winners, strip);
     presentEls = { vizBox, qrBox, lastQrUrl: null, lastKey: null };
   }
   const q = activeQ();
@@ -779,6 +793,44 @@ function renderPresent(rebuild) {
     h("button", { class: "chip-q", "aria-current": String(x.id === S.session.activeId), onclick: () => setActive(x) },
       h("span", { class: "eyebrow", text: (k + 1) + " · " + TYPE_LABEL[x.type] }),
       h("span", { class: "q", text: x.prompt }))) : [h("p", { class: "muted", text: "No questions yet." })]));
+  renderWinners(q);
+}
+let winnersKey = "";
+function renderWinners(q) {
+  const band = $("winners-band");
+  if (!band) return;
+  const show = !!q && (q.type === "leaderboard" || q.type === "quiz") && S.questions.some((x) => x.type === "quiz");
+  band.hidden = !show;
+  if (!show) return;
+  const list = leaderboard().slice(0, 20);
+  resolveNames(list.map((e) => e.id));
+  const realOf = (e) => S.realNames[e.id] || (S.mode === "preview" ? "Shown in the live artifact" : "Not available");
+  const k = JSON.stringify(list.map((e) => [e.id, e.rank, e.pts, e.nick, S.realNames[e.id] || ""]));
+  if (k === winnersKey && $("winners").firstChild) return;
+  winnersKey = k;
+  fill($("winners"), list.length
+    ? h("table", { class: "winners" },
+        h("thead", {}, h("tr", {}, h("th", { class: "num", text: "#" }), h("th", { text: "Name" }), h("th", { text: "Nickname" }), h("th", { class: "num", text: "Correct" }), h("th", { class: "num", text: "Points" }))),
+        h("tbody", {}, list.map((e) => h("tr", {},
+          h("td", { class: "num", text: e.rank }),
+          h("td", { class: "real", text: realOf(e) }),
+          h("td", { text: e.nick || "—" }),
+          h("td", { class: "num", text: e.correct + "/" + e.played }),
+          h("td", { class: "num", text: fmtPts(e.pts) })))))
+    : h("p", { class: "muted", style: "margin:0", text: "No scores yet." }));
+}
+/* Resolve real names for ids on screen. Names are never stored; the platform caches lookups. */
+let namesAsked = "";
+function resolveNames(ids) {
+  if (!S.userApi || !ids.length) return;
+  const k = ids.slice().sort().join(",");
+  if (k === namesAsked) return;
+  namesAsked = k;
+  S.userApi.profiles(ids).then((ps) => {
+    let changed = false;
+    for (const id of ids) { const n = (ps[id] && ps[id].name) || ""; if (n && S.realNames[id] !== n) { S.realNames[id] = n; changed = true; } }
+    if (changed) schedule();
+  }).catch(() => {});
 }
 document.addEventListener("keydown", (e) => {
   if (S.view !== "present" || e.target.closest("input,textarea,select")) return;
@@ -930,7 +982,7 @@ function renderJoin(rebuild) {
   const q = activeQ();
   const mine = q && S.mine[q.id] && S.mine[q.id].round === (q.round || 1) ? S.mine[q.id] : null;
   // Quiz phase on this phone: n = nickname first (timer not started), l = live, r = revealed, b = leaderboard
-  const quizPh = q && q.type === "quiz" ? (S.session.board ? "b" : !mine && !S.myName && !S.session.locked ? "n" : quizLeft(q, false) > 0 ? "l" : "r") : "";
+  const quizPh = q && q.type === "quiz" ? (S.session.board ? "b" : !mine && !S.myName && !S.nickSkipped && !S.session.locked ? "n" : quizLeft(q, false) > 0 ? "l" : "r") : "";
   const key = [q ? q.id : "-", q ? q.round : 0, !!mine, editing, !!S.session.locked, S.uid ? 1 : 0, quizPh, +S.session.startedAt || 0].join("|");
   if (rebuild || key !== joinKey || !$("join-root")) {
     if (!q || (q && joinKey && joinKey.split("|")[0] !== q.id)) { pick = null; wordsDraft = ["", "", ""]; editing = false; }
@@ -1013,8 +1065,11 @@ function nameForm() {
       S.store.saveMine(myDoc()).catch(fail("Your nickname"));
       render(true);
     } },
-    h("label", { class: "field" }, "Pick a nickname for the leaderboard. The timer starts when you join.", h("input", { class: "input", id: "nick", maxlength: 24, autocomplete: "nickname", placeholder: "Your nickname", value: nameDraft, oninput: (e) => (nameDraft = e.target.value) })),
-    h("div", {}, h("button", { class: "btn", type: "submit", id: "btn-nick", text: "Join the quiz" })));
+    h("label", { class: "field" }, "Nickname for the leaderboard (optional). The timer starts when you join.", h("input", { class: "input", id: "nick", maxlength: 24, autocomplete: "nickname", placeholder: "Your nickname", value: nameDraft, oninput: (e) => (nameDraft = e.target.value) })),
+    h("div", { class: "row" },
+      h("button", { class: "btn", type: "submit", id: "btn-nick", text: "Join the quiz" }),
+      h("button", { class: "btn ghost", type: "button", id: "btn-skip", onclick: () => { S.nickSkipped = true; safeStore(() => sessionStorage.setItem("bm-nick-skip", "1")); render(true); }, text: "Skip" })),
+    h("p", { class: "muted", style: "margin:0;font-size:13px", text: "The presenter sees your claude.ai name next to your score so prizes reach the right person." }));
 }
 function quizCard(q, mine, ph) {
   const correct = quizCorrect(q), answer = LETTERS[correct] + ". " + (q.options[correct] || "");
@@ -1141,6 +1196,7 @@ async function bootLive() {
   S.mode = "live";
   S.uid = user ? await user.id() : null;
   S.canEdit = user ? await user.canEdit() : false;
+  if (user && S.canEdit) S.userApi = user;
   startData(dbStore(db, S.uid));
   if (room) {
     S.room = room;
@@ -1150,6 +1206,7 @@ async function bootLive() {
   }
   render(true);
 }
+S.nickSkipped = safeStore(() => sessionStorage.getItem("bm-nick-skip")) === "1";
 $("view").append(h("div", { class: "wrap", style: "padding-block:64px" }, h("p", { class: "muted", text: "Connecting to the session…" })));
 bootLive();
 })();
