@@ -1,6 +1,6 @@
 # Brainmeter
 
-Live audience engagement app (polls, word clouds, rating scales, Q&A with upvotes, live reactions) shipped as a single **Claude Artifact** page. A presenter runs the stage; everyone who can open the artifact link answers from their phone. Results update live.
+Live audience engagement app (polls, word clouds, rating scales, Q&A with upvotes, timed quizzes with a leaderboard, live reactions) shipped as a single **Claude Artifact** page. A presenter runs the stage; everyone who can open the artifact link answers from their phone. Results update live.
 
 ## Layout
 
